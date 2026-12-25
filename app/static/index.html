@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ScamShield BD: স্ক্যাম মেসেজ যাচাই করুন</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 4v9c0 8-5 13-12 15C9 28 4 23 4 15V6z' fill='%231f9e77'/%3E%3Ccircle cx='16' cy='15' r='6' fill='%23f4485c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..100,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night:#04120f; --panel:#0c2620; --panel-2:#08201a; --line:#1e453b;
+    --ink:#e8f3ee; --muted:#96b5aa;
+    --jade:#2fbf8f; --red:#f4485c; --gold:#f2b33d;
+    --series-model:#1f9e77; --series-base:#8b7cf0;
+    --sans:"Anek Bangla","Nirmala UI","Noto Sans Bengali","Segoe UI",system-ui,sans-serif;
+    --mono:"JetBrains Mono","Cascadia Code",Consolas,monospace;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; scroll-padding-top:76px; }
+  body { font-family:var(--sans); background:var(--night); color:var(--ink); line-height:1.6; font-size:17px; overflow-x:hidden; }
+  #rain { position:fixed; inset:0; width:100%; height:100%; z-index:-2; }
+  body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(ellipse 70% 60% at 50% 35%, rgba(4,18,15,.84), rgba(4,18,15,.22) 100%); }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  a { color:inherit; }
+  button, textarea { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+
+  header { position:sticky; top:0; z-index:10; background:rgba(4,18,15,.88); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  .bar { display:flex; align-items:center; gap:28px; height:68px; }
+  .brand { display:flex; align-items:center; gap:11px; font-size:23px; font-weight:800; text-decoration:none; font-stretch:85%; }
+  .brand svg { width:34px; height:34px; }
+  nav { display:flex; gap:22px; margin-left:auto; }
+  nav a { text-decoration:none; color:var(--muted); }
+  nav a:hover { color:var(--ink); }
+  .status { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted); }
+  .status i { width:8px; height:8px; border-radius:50%; background:var(--gold); }
+  .status.ok i { background:var(--jade); box-shadow:0 0 0 4px rgba(47,191,143,.18); }
+  .status.bad i { background:var(--red); }
+  .lang { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .lang button { background:none; border:0; padding:3px 11px; cursor:pointer; font-size:14px; color:var(--muted); }
+  .lang button[aria-pressed="true"] { background:var(--ink); color:var(--night); font-weight:700; }
+
+  .hero { padding:56px 0 30px; max-width:760px; }
+  h1 { font-size:clamp(34px,5.4vw,60px); line-height:1.16; font-weight:800; font-stretch:80%; text-wrap:balance; }
+  .hero p { margin-top:14px; color:var(--muted); font-size:19px; max-width:62ch; }
+
+  .console { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:20px; align-items:stretch; }
+  .window { background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+  .titlebar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 16px; border-bottom:1px solid var(--line); background:var(--panel-2); font-size:14px; color:var(--muted); }
+  .scanbox { position:relative; }
+  textarea { display:block; width:100%; min-height:178px; resize:vertical; background:transparent; border:0; padding:18px; font-size:19px; line-height:1.65; }
+  textarea::placeholder { color:#6d8f83; }
+  .beam { position:absolute; left:0; right:0; top:0; height:70px; pointer-events:none; opacity:0;
+    background:linear-gradient(to bottom, transparent, rgba(47,191,143,.28)); border-bottom:2px solid var(--jade); }
+  .scanning .beam { opacity:1; animation:sweep 1.1s ease-in-out infinite alternate; }
+  @keyframes sweep { from { transform:translateY(-70px); } to { transform:translateY(120px); } }
+  .scanbox { overflow:hidden; }
+  .actions { display:flex; gap:12px; align-items:center; padding:14px 16px; border-top:1px solid var(--line); flex-wrap:wrap; }
+  .primary { background:var(--jade); color:#03140f; border:0; border-radius:9px; padding:10px 24px; font-weight:800; cursor:pointer; font-size:18px; }
+  .primary:hover { filter:brightness(1.1); }
+  .primary:disabled { opacity:.55; cursor:progress; }
+  .link { background:none; border:0; color:var(--muted); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .count { margin-left:auto; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+
+  .trace { font-family:var(--mono); font-size:12.5px; line-height:1.75; padding:14px 16px; flex:1; min-height:230px; max-height:300px; overflow:auto; background:#030d0b; overflow-wrap:anywhere; }
+  .trace div { color:var(--muted); }
+  .trace b { color:var(--jade); font-weight:600; }
+  .trace .hot b { color:var(--red); }
+  .cursor::after { content:"▍"; color:var(--jade); animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+
+  .examples { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; align-items:center; }
+  .examples > span { color:var(--muted); font-size:15px; margin-right:4px; }
+  .chip { background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:3px 14px; cursor:pointer; font-size:15px; display:flex; align-items:center; gap:8px; }
+  .chip:hover { border-color:var(--jade); }
+  .chip i { width:7px; height:7px; border-radius:50%; }
+
+  #result { margin-top:22px; }
+  #result[hidden] { display:none; }
+  .verdict { --tone:var(--jade); border:1px solid var(--tone); border-left-width:8px; border-radius:14px; background:var(--panel); padding:22px 24px; }
+  .verdict.scam { --tone:var(--red); } .verdict.promo { --tone:var(--gold); } .verdict.unsure { --tone:var(--gold); }
+  .verdict h2 { font-size:clamp(25px,3.4vw,36px); line-height:1.25; font-stretch:82%; display:flex; gap:14px; align-items:center; }
+  .verdict h2 svg { width:38px; height:38px; flex:none; color:var(--tone); }
+  .verdict > p { color:var(--muted); margin-top:6px; }
+  .meter { margin-top:24px; }
+  .meter .head { display:flex; justify-content:space-between; gap:12px; align-items:baseline; flex-wrap:wrap; }
+  .meter .head strong { font-size:28px; font-variant-numeric:tabular-nums; }
+  .track { position:relative; display:flex; gap:2px; height:12px; margin:10px 0 6px; }
+  .track span { display:block; height:100%; border-radius:3px; opacity:.38; }
+  .track .needle { position:absolute; top:-5px; width:4px; height:22px; border-radius:2px; background:var(--ink); transform:translateX(-2px); transition:left .6s cubic-bezier(.2,.8,.2,1); }
+  .scale { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); }
+
+  .detail { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-top:20px; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 22px; }
+  .box.full { grid-column:1 / -1; }
+  h3 { font-size:21px; font-weight:700; margin-bottom:10px; }
+  ul, ol { list-style:none; }
+  .box li { position:relative; padding-left:22px; margin:7px 0; }
+  .box li::before { content:""; position:absolute; left:2px; top:.62em; width:8px; height:8px; border-radius:2px; background:var(--tone, var(--muted)); }
+  .words { font-size:20px; line-height:2.3; overflow-wrap:anywhere; }
+  .words span { padding:3px 5px; border-radius:6px; }
+  .words .up { background:rgba(244,72,92,var(--a)); border-bottom:2px solid var(--red); }
+  .words .down { background:rgba(47,191,143,var(--a)); border-bottom:2px solid var(--jade); }
+  .note { color:var(--muted); font-size:15px; }
+  .split { display:flex; align-items:center; gap:12px; margin:9px 0; font-size:15px; }
+  .split .name { width:74px; color:var(--muted); }
+  .split .rail { flex:1; height:8px; background:var(--panel-2); border-radius:4px; overflow:hidden; }
+  .split .rail div { height:100%; border-radius:4px; }
+  .split .val { width:56px; text-align:right; font-variant-numeric:tabular-nums; }
+
+  section.block { padding:76px 0 0; }
+  h2.title { font-size:clamp(28px,4vw,42px); line-height:1.2; font-stretch:82%; }
+  .lead { color:var(--muted); margin-top:8px; max-width:68ch; }
+  .duo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-top:28px; }
+  .dots { display:grid; grid-template-columns:repeat(20,1fr); gap:4px; margin:14px 0 12px; }
+  .dots i { aspect-ratio:1; border-radius:3px; background:var(--jade); }
+  .dots i.miss { background:transparent; border:2px solid var(--red); }
+  .key { display:flex; gap:18px; flex-wrap:wrap; font-size:15px; color:var(--muted); }
+  .key span { display:flex; align-items:center; gap:7px; }
+  .key i { width:11px; height:11px; border-radius:3px; }
+  .big { font-size:24px; font-weight:700; line-height:1.35; }
+
+  .group { display:grid; grid-template-columns:190px minmax(0,1fr); gap:16px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+  .group:first-of-type { border-top:0; }
+  .hbar { display:flex; align-items:center; gap:10px; margin:2px 0; font-size:14px; font-variant-numeric:tabular-nums; }
+  .hbar div { height:14px; border-radius:0 4px 4px 0; min-width:2px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; }
+  .warn { border-color:rgba(242,179,61,.55); }
+
+  .steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:30px; counter-reset:s; }
+  .steps li { counter-increment:s; border-top:2px solid var(--line); padding:18px 22px 0 0; position:relative; }
+  .steps li::before { content:counter(s); position:absolute; top:-17px; left:0; width:32px; height:32px; border-radius:50%; background:var(--night); border:2px solid var(--jade); color:var(--jade); display:grid; place-items:center; font-weight:700; }
+  .steps h3 { margin-top:8px; }
+  .steps p { color:var(--muted); font-size:16px; }
+
+  footer { margin-top:84px; border-top:1px solid var(--line); background:rgba(4,18,15,.9); padding:30px 0 40px; color:var(--muted); font-size:15px; }
+  footer strong { display:block; color:var(--ink); font-size:19px; margin-bottom:6px; }
+
+  @media (max-width:900px) {
+    nav { display:none; }
+    .lang { order:3; } .status { margin-left:auto; }
+    .console, .duo, .detail { grid-template-columns:minmax(0,1fr); }
+    .steps { grid-template-columns:1fr 1fr; row-gap:34px; }
+  }
+  @media (max-width:560px) {
+    .wrap { padding:0 16px; }
+    .bar { gap:12px; }
+    .brand { font-size:20px; }
+    .status span { display:none; }
+    .hero { padding-top:32px; }
+    .group { grid-template-columns:1fr; gap:4px; }
+    .dots { grid-template-columns:repeat(10,1fr); }
+    .steps { grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    .scanning .beam, .cursor::after { animation:none; }
+    .track .needle { transition:none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 4v9c0 8-5 13-12 15C9 28 4 23 4 15V6z" fill="#1f9e77"/><circle cx="16" cy="15" r="6" fill="#f4485c"/></svg>
+      ScamShield BD
+    </a>
+    <nav>
+      <a href="#check" data-t="navCheck"></a>
+      <a href="#results" data-t="navResults"></a>
+      <a href="#how" data-t="navHow"></a>
+    </nav>
+    <div class="status" id="status"><i></i><span id="statusText"></span></div>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="bn">বাংলা</button><button data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section id="check">
+    <div class="hero">
+      <h1 data-t="h1"></h1>
+      <p data-t="sub"></p>
+    </div>
+
+    <div class="console">
+      <div class="window">
+        <div class="titlebar"><label for="text" data-t="boxTitle"></label><span data-t="boxHint"></span></div>
+        <div class="scanbox" id="scanbox">
+          <textarea id="text" maxlength="2000" data-ph="placeholder"></textarea>
+          <div class="beam"></div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="go" data-t="go"></button>
+          <button class="link" id="clear" data-t="clear"></button>
+          <span class="count" id="count"></span>
+        </div>
+      </div>
+      <div class="window">
+        <div class="titlebar"><span data-t="traceTitle"></span><span id="took"></span></div>
+        <div class="trace" id="trace" aria-live="off"></div>
+      </div>
+    </div>
+
+    <div class="examples" id="examples"><span data-t="tryThese"></span></div>
+
+    <div id="result" hidden aria-live="polite">
+      <div class="verdict" id="verdict">
+        <h2><svg id="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span id="headline"></span></h2>
+        <p id="subline"></p>
+        <div class="meter">
+          <div class="head"><span data-t="probLabel"></span><strong id="prob"></strong></div>
+          <div class="track" id="track"><span style="background:var(--jade)"></span><span style="background:var(--gold)"></span><span style="background:var(--red)"></span><div class="needle" id="needle"></div></div>
+          <div class="scale"><span data-t="bandLow"></span><span data-t="bandMed"></span><span data-t="bandHigh"></span></div>
+        </div>
+      </div>
+      <div class="detail">
+        <div class="box" id="adviceBox"><h3 data-t="doTitle"></h3><ul id="advice"></ul></div>
+        <div class="box"><h3 data-t="whyTitle"></h3><ul id="reasons"></ul></div>
+        <div class="box full"><h3 data-t="wordsTitle"></h3><div class="words" id="words"></div><p class="note" id="wordsNote"></p></div>
+        <div class="box full"><h3 data-t="splitTitle"></h3><div id="split"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="results">
+    <h2 class="title" data-t="resTitle"></h2>
+    <p class="lead" id="resLead"></p>
+    <div id="stats"></div>
+  </section>
+
+  <section class="block" id="how">
+    <h2 class="title" data-t="howTitle"></h2>
+    <ol class="steps">
+      <li><h3 data-t="s1h"></h3><p data-t="s1p"></p></li>
+      <li><h3 data-t="s2h"></h3><p data-t="s2p"></p></li>
+      <li><h3 data-t="s3h"></h3><p data-t="s3p"></p></li>
+      <li><h3 data-t="s4h"></h3><p data-t="s4p"></p></li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong data-t="footBig"></strong>
+    <span data-t="footSmall"></span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const T = {
+  bn: {
+    navCheck:"মেসেজ যাচাই", navResults:"কতটা সঠিক", navHow:"কীভাবে কাজ করে",
+    stWait:"মডেল লোড হচ্ছে", stOk:"মডেল চালু", stBad:"মডেল বন্ধ",
+    h1:"লিংকে ক্লিক করার আগে মেসেজটা যাচাই করুন",
+    sub:"সন্দেহজনক SMS বা চ্যাট মেসেজ পেস্ট করুন। বাংলা, ইংরেজি বা বাংলিশে লেখা মেসেজ দেখে ScamShield BD বলবে এটা স্ক্যাম, বিজ্ঞাপন নাকি সাধারণ মেসেজ।",
+    boxTitle:"আপনার মেসেজ", boxHint:"Ctrl + Enter চাপলেও হবে",
+    placeholder:"মেসেজটা এখানে পেস্ট করুন। যেমন: আপনার বিকাশ একাউন্ট বন্ধ হয়ে যাবে…",
+    go:"যাচাই করুন", busy:"যাচাই হচ্ছে…", clear:"মুছে ফেলুন",
+    traceTitle:"বিশ্লেষণের ধাপ", tryThese:"উদাহরণ দিয়ে দেখুন:",
+    exBlock:"বিকাশ বন্ধের হুমকি", exPrize:"Prize link", exOtp:"বাংলিশ OTP", exFriend:"বন্ধুর মেসেজ", exOffer:"অপারেটর অফার",
+    probLabel:"স্ক্যাম হওয়ার সম্ভাবনা", bandLow:"কম ঝুঁকি", bandMed:"মাঝারি", bandHigh:"বেশি ঝুঁকি",
+    hScam:"সাবধান! এটা স্ক্যাম মেসেজ মনে হচ্ছে", hScamMaybe:"এটা স্ক্যাম হতে পারে",
+    hPromo:"এটা বিজ্ঞাপন বা অফার মনে হচ্ছে", hHam:"এটা সাধারণ মেসেজ মনে হচ্ছে",
+    subScam:"উত্তর দেওয়ার আগে থামুন।", subSafe:"স্ক্যামের জোরালো কোনো লক্ষণ মডেল পায়নি।",
+    subUnsure:"তবে মডেল পুরো নিশ্চিত নয়। টাকা, পিন বা OTP চাইলে আগে যাচাই করুন।",
+    doTitle:"এখন কী করবেন",
+    doScam:["কোনো লিংকে ক্লিক করবেন না","পিন, OTP বা পাসওয়ার্ড কাউকে দেবেন না","টাকা পাঠাবেন না, ফেরতও দেবেন না; আগে নিজের ব্যালেন্স দেখুন","প্রতিষ্ঠানের অফিসিয়াল হেল্পলাইনে কল করে নিশ্চিত হোন"],
+    doUnsure:["অচেনা নম্বর হলে সরাসরি ফোন করে পরিচয় নিশ্চিত করুন","টাকা পাঠানোর আগে দুইবার ভাবুন","পিন বা OTP কখনো শেয়ার করবেন না"],
+    doSafe:["তবু পিন বা OTP কখনো শেয়ার করবেন না","অচেনা লিংক খোলার আগে ঠিকানাটা ভালো করে দেখুন"],
+    whyTitle:"মেসেজে যা পাওয়া গেছে", noReason:"পরিচিত কোনো সতর্ক-সংকেত পাওয়া যায়নি।",
+    wordsTitle:"কোন শব্দ ফলাফলকে কোন দিকে নিয়েছে",
+    wordsNote:"লাল শব্দ স্ক্যামের সম্ভাবনা বাড়িয়েছে, সবুজ শব্দ কমিয়েছে।",
+    wordsNone:"শব্দভিত্তিক বিশ্লেষণ ২ থেকে ৬০ শব্দের মেসেজে পাওয়া যায়।",
+    splitTitle:"মডেলের হিসাব", SCAM:"স্ক্যাম", PROMO:"বিজ্ঞাপন", HAM:"সাধারণ",
+    errEmpty:"আগে একটা মেসেজ লিখুন বা পেস্ট করুন।", errNet:"সার্ভারে পৌঁছানো যাচ্ছে না। সার্ভার চালু আছে কিনা দেখুন: python -m scamshield serve",
+    traceIdle:"মেসেজ দিলে প্রতিটি ধাপ এখানে দেখা যাবে",
+    resTitle:"ScamShield কতটা সঠিক?",
+    resLead:"ট্রেনিংয়ে ব্যবহার হয়নি এমন {n}টি মেসেজে পরীক্ষা। মোট {acc}% মেসেজে স্ক্যাম কি না সেই সিদ্ধান্ত সঠিক ছিল (কিছু না ভেবে সবগুলোকে “স্ক্যাম নয়” বললেও {maj}% সঠিক হতো)।",
+    caught:"প্রতি ১০০টা স্ক্যামের মধ্যে {a}টা ধরে", caughtOk:"ধরা পড়েছে {a}", caughtNo:"ফসকে গেছে {b}",
+    flagged:"১০০টাকে স্ক্যাম বললে {a}টা সত্যিই স্ক্যাম", flaggedOk:"সত্যিই স্ক্যাম {a}", flaggedNo:"ভুল সতর্কতা {b}",
+    flaggedNote:"এই পরীক্ষার মেসেজের {s}% স্ক্যাম। আপনার ফোনে স্ক্যাম আরও কম হলে ভুল সতর্কতার অনুপাত বেশি হবে।",
+    cmpTitle:"কৌশলে লেখা স্ক্যামে কী হয়", cmpNote:"সামগ্রিক স্কোর (macro-F1), ১০০-এর মধ্যে। বাংলিশ টেস্ট যন্ত্রে তৈরি, তাই মানুষের লেখা বাংলিশে স্কোর কম হতে পারে।",
+    mModel:"ScamShield মডেল", mBase:"সাধারণ মডেল", clean:"স্বাভাবিক লেখা", banglish:"বাংলিশে লেখা", combined:"সব কৌশল একসাথে",
+    bandTitle:"ঝুঁকির মাত্রা কতটা ভরসাযোগ্য", bandCol:"মাত্রা", bandN:"মেসেজ", bandRate:"এর মধ্যে আসল স্ক্যাম",
+    bandNames:{low:"কম ঝুঁকি",medium:"মাঝারি",high:"বেশি ঝুঁকি"},
+    unseenTitle:"যেখানে এখনো দুর্বল",
+    unseenText:"একেবারে নতুন উৎসের মেসেজে ফল অনেক খারাপ হতে পারে। তিনটি ডেটাসেটের একটিকে বাদ দিয়ে শিখিয়ে সেটির ওপর পরীক্ষা করলে, ১০০টা স্ক্যামের মধ্যে ধরে {lo} থেকে {hi}টা। তাই “কম ঝুঁকি” দেখালেও চোখ-কান খোলা রাখুন।",
+    noStats:"পরীক্ষার ফল পাওয়া যায়নি। চালান: python -m scamshield all",
+    howTitle:"একটা মেসেজ যেভাবে যাচাই হয়",
+    s1h:"লেখা পরিষ্কার করা", s1p:"অদৃশ্য অক্ষর, নকল অক্ষর আর b1ka5h-এর মতো কৌশল সরানো হয়।",
+    s2h:"সংকেত খোঁজা", s2p:"পিন চাওয়া, পুরস্কারের লোভ, তাড়া দেওয়া, ছোট লিংক, এমন সংকেত গোনা হয়।",
+    s3h:"স্ক্যাম কি না", s3p:"প্রথম মডেল অক্ষর ও শব্দের ধরন দেখে স্ক্যামের সম্ভাবনা বের করে।",
+    s4h:"বিজ্ঞাপন না সাধারণ", s4p:"স্ক্যাম না হলে দ্বিতীয় মডেল ঠিক করে এটা অফার নাকি সাধারণ মেসেজ।",
+    footBig:"পিন আর OTP কাউকে বলবেন না। কোনো কোম্পানি ফোন বা মেসেজে এগুলো চায় না।",
+    footSmall:"ScamShield BD একটি মেশিন লার্নিং গবেষণা প্রকল্প। ফলাফল অনুমান, নিশ্চয়তা নয়। কোনো ব্যাংক, মোবাইল ওয়ালেট বা সরকারি প্রতিষ্ঠানের সাথে এর সম্পর্ক নেই।"
+  },
+  en: {
+    navCheck:"Check a message", navResults:"Accuracy", navHow:"How it works",
+    stWait:"Loading model", stOk:"Model ready", stBad:"Model offline",
+    h1:"Check the message before you tap the link",
+    sub:"Paste a suspicious SMS or chat message. ScamShield BD reads Bangla, English and Banglish and tells you whether it looks like a scam, an advert or a normal message.",
+    boxTitle:"Your message", boxHint:"Ctrl + Enter also works",
+    placeholder:"Paste the message here, for example: Your bKash account will be blocked…",
+    go:"Check message", busy:"Checking…", clear:"Clear",
+    traceTitle:"Analysis steps", tryThese:"Try an example:",
+    exBlock:"Blocked account threat", exPrize:"Prize link", exOtp:"Banglish OTP", exFriend:"A friend's message", exOffer:"Operator offer",
+    probLabel:"Chance this is a scam", bandLow:"Low risk", bandMed:"Medium", bandHigh:"High risk",
+    hScam:"Careful! This looks like a scam", hScamMaybe:"This could be a scam",
+    hPromo:"This looks like an advert or offer", hHam:"This looks like a normal message",
+    subScam:"Stop before you reply.", subSafe:"The model found no strong sign of a scam.",
+    subUnsure:"The model is not fully sure. If it asks for money, a PIN or an OTP, verify first.",
+    doTitle:"What to do now",
+    doScam:["Do not open any link","Never share a PIN, OTP or password","Do not send or “return” money; check your own balance first","Confirm by calling the company's official helpline"],
+    doUnsure:["If the number is unknown, call and confirm who it is","Think twice before sending money","Never share a PIN or OTP"],
+    doSafe:["Still, never share a PIN or OTP","Read a link's address carefully before opening it"],
+    whyTitle:"What the message contains", noReason:"No known warning signs were found.",
+    wordsTitle:"How each word moved the result",
+    wordsNote:"Red words raised the scam chance, green words lowered it.",
+    wordsNone:"Word-by-word analysis is available for messages of 2 to 60 words.",
+    splitTitle:"The model's estimate", SCAM:"Scam", PROMO:"Advert", HAM:"Normal",
+    errEmpty:"Write or paste a message first.", errNet:"Cannot reach the server. Check that it is running: python -m scamshield serve",
+    traceIdle:"Send a message to see each step here",
+    resTitle:"How accurate is ScamShield?",
+    resLead:"Tested on {n} messages that were not used in training. It decided scam or not scam correctly for {acc}% of them (calling everything “not a scam” would already score {maj}%).",
+    caught:"It catches {a} of every 100 scams", caughtOk:"Caught {a}", caughtNo:"Missed {b}",
+    flagged:"Of 100 it calls scams, {a} really are", flaggedOk:"Real scam {a}", flaggedNo:"False alarm {b}",
+    flaggedNote:"{s}% of the test messages are scams. If your phone gets fewer, false alarms will be a bigger share.",
+    cmpTitle:"Against disguised scams", cmpNote:"Overall score (macro-F1) out of 100. The Banglish test is machine-made, so Banglish typed by people may score lower.",
+    mModel:"ScamShield model", mBase:"Plain model", clean:"Normal text", banglish:"Written in Banglish", combined:"All tricks together",
+    bandTitle:"What each risk level means", bandCol:"Level", bandN:"Messages", bandRate:"Really scams",
+    bandNames:{low:"Low risk",medium:"Medium",high:"High risk"},
+    unseenTitle:"Where it is still weak",
+    unseenText:"Messages from a new kind of source can do much worse. Trained on two of the datasets and tested on the third, it catches {lo} to {hi} of every 100 scams. Stay alert even when it says low risk.",
+    noStats:"No test results found. Run: python -m scamshield all",
+    howTitle:"How a message is checked",
+    s1h:"Clean the text", s1p:"Invisible characters, look-alike letters and tricks like b1ka5h are removed.",
+    s2h:"Look for signals", s2p:"It counts signs such as PIN requests, prizes, urgency and short links.",
+    s3h:"Scam or not", s3p:"The first model reads letter and word patterns and estimates the scam chance.",
+    s4h:"Advert or normal", s4p:"If it is not a scam, a second model decides between an offer and a normal message.",
+    footBig:"Never tell anyone your PIN or OTP. No company asks for them by phone or message.",
+    footSmall:"ScamShield BD is a machine-learning research project. Its results are estimates, not guarantees. It is not affiliated with any bank, mobile wallet or government body."
+  }
+};
+
+// The API explains in English; these are the Bangla versions of its fixed sentences.
+const REASONS_BN = {
+  "Mentions a mobile wallet (bKash, Nagad, Rocket, Upay)":"মোবাইল ওয়ালেটের (বিকাশ, নগদ, রকেট, উপায়) কথা আছে",
+  "Asks about an OTP, PIN, password or code":"OTP, পিন, পাসওয়ার্ড বা কোডের প্রসঙ্গ আছে",
+  "Creates urgency":"তাড়া দিচ্ছে",
+  "Threatens that an account will be blocked or closed":"একাউন্ট বন্ধ বা ব্লক করার কথা বলছে",
+  "Mentions a prize, lottery or reward":"পুরস্কার বা লটারির কথা আছে",
+  "Mentions money":"টাকার কথা আছে",
+  "Asks you to send, deposit or transfer money":"টাকা পাঠাতে বা জমা দিতে বলছে",
+  "Mentions a job, income or loan":"চাকরি, আয় বা লোনের কথা আছে",
+  "Mentions betting or gambling":"বেটিং বা জুয়ার কথা আছে",
+  "Pushes you to click, call or reply":"ক্লিক, কল বা রিপ্লাই করতে চাপ দিচ্ছে",
+  "Contains a short or chat link that hides its destination":"আসল ঠিকানা লুকানো ছোট বা চ্যাট লিংক আছে",
+  "Looks like a mobile operator offer":"মোবাইল অপারেটরের অফারের মতো",
+  "Talks about a discount or offer":"ছাড় বা অফারের কথা আছে",
+  "Reads like a transaction notice":"লেনদেনের নোটিশের মতো",
+  "Contains a link":"লিংক আছে",
+  "Contains a phone number":"ফোন নম্বর আছে"
+};
+
+const EXAMPLES = [
+  ["exBlock","var(--red)","আপনার বিকাশ একাউন্ট বন্ধ হয়ে যাবে। এখনই পিন নম্বর দিন"],
+  ["exPrize","var(--red)","Congratulations! You won 50000 taka. Click bit.ly/claim-now to get it"],
+  ["exOtp","var(--red)","Apnar Nagad account e problem, ekhoni OTP pathan"],
+  ["exFriend","var(--jade)","ভাই, কাল সকালে ১০টায় মিটিং আছে, ভুলবেন না"],
+  ["exOffer","var(--gold)","GP offer: 30GB internet only 299 tk for 30 days. Dial *121*3#"]
+];
+
+const ICONS = {
+  scam:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+  unsure:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01"/>',
+  promo:'<path d="M3 11v2l11 5V6z"/><path d="M17 9a4 4 0 0 1 0 6M6 14v5h3v-4"/>',
+  ham:'<path d="M12 3 4 6v6c0 5 3.5 7.5 8 9 4.500-1.500 8-4 8-9V6z"/><path d="m8.5 12 2.500 2.500 4.500-5"/>'
+};
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+let lang = localStorageGet() || "bn", last = null, stats = null, health = "wait", request = 0;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function localStorageGet() { try { return localStorage.getItem("scamshield-lang"); } catch { return null; } }
+const t = k => T[lang][k];
+const num = (v, d = 0) => v.toLocaleString(lang === "bn" ? "bn-BD" : "en-US", {minimumFractionDigits:d, maximumFractionDigits:d});
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem("scamshield-lang", l); } catch {}
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-t]").forEach(n => n.textContent = t(n.dataset.t));
+  document.querySelectorAll("[data-ph]").forEach(n => n.placeholder = t(n.dataset.ph));
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+  const ex = $("examples");
+  ex.querySelectorAll(".chip").forEach(c => c.remove());
+  for (const [key, color, text] of EXAMPLES) {
+    const b = el("button", "chip"), dot = el("i");
+    dot.style.background = color;
+    b.append(dot, t(key));
+    b.onclick = () => { $("text").value = text; count(); check(); };
+    ex.append(b);
+  }
+  renderHealth(); count(); renderStats();
+  if (last) renderResult(); else idleTrace();
+}
+
+function renderHealth() {
+  $("status").className = "status " + (health === "ok" ? "ok" : health === "bad" ? "bad" : "");
+  $("statusText").textContent = t(health === "ok" ? "stOk" : health === "bad" ? "stBad" : "stWait");
+}
+function count() { $("count").textContent = num($("text").value.length) + " / " + num(2000); }
+
+/* ---------- analysis log: real values returned by the model ---------- */
+function line(label, value, hot) {
+  const d = el("div", hot ? "hot" : "");
+  d.append("> " + label + " ", el("b", "", value));
+  return d;
+}
+function idleTrace() {
+  const d = el("div", "cursor", "> " + t("traceIdle") + " ");
+  $("trace").replaceChildren(d);
+  $("took").textContent = "";
+}
+async function playTrace(res, text, animate) {
+  const id = request, box = $("trace");
+  const p = res.scam_probability;
+  const rows = [
+    ["input", `${text.length} chars, ${text.split(/\s+/).length} words`],
+    ["normalize", res.normalized],
+    ["signals", `${res.reasons.length} found`, res.reasons.length > 2],
+    ["stage1.scam_proba", p.toFixed(4), p >= .5],
+    ["stage2 (not scam)", `promo=${res.probabilities.PROMO.toFixed(3)} normal=${res.probabilities.HAM.toFixed(3)}`],
+    ["risk_band", res.risk_band, res.risk_band === "high"],
+    ["verdict", res.label, res.label === "SCAM"]
+  ];
+  box.replaceChildren();
+  for (const [a, b, hot] of rows) {
+    if (id !== request) return;
+    box.append(line(a, b, hot));
+    box.scrollTop = box.scrollHeight;
+    if (animate && !calm) await new Promise(r => setTimeout(r, 110));
+  }
+}
+
+/* ---------- checking a message ---------- */
+function showError(message) {
+  $("trace").replaceChildren(line("error:", message, true));
+}
+async function check() {
+  const text = $("text").value.trim();
+  if (!text) { showError(t("errEmpty")); $("text").focus(); return; }
+  const id = ++request, started = performance.now();
+  $("go").disabled = true; $("go").textContent = t("busy");
+  $("scanbox").classList.add("scanning");
+  $("trace").replaceChildren(el("div", "cursor", "> scanning "));
+  $("took").textContent = "";
+  try {
+    const r = await fetch("/predict", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text})});
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+    const res = await r.json();
+    if (id !== request) return;
+    last = {res, text};
+    health = "ok"; renderHealth();
+    $("took").textContent = ((performance.now() - started) / 1000).toFixed(1) + " s";
+    playTrace(res, text, true);
+    renderResult();
+    $("verdict").scrollIntoView({behavior: calm ? "auto" : "smooth", block:"nearest"});
+  } catch (e) {
+    if (id !== request) return;
+    last = null; $("result").hidden = true;
+    showError(e instanceof TypeError ? t("errNet") : String(e.message));
+  } finally {
+    if (id === request) {
+      $("go").disabled = false; $("go").textContent = t("go");
+      $("scanbox").classList.remove("scanning");
+    }
+  }
+}
+
+function renderResult() {
+  const {res, text} = last, p = res.scam_probability, band = res.risk_band;
+  const scam = res.label === "SCAM";
+  const unsure = !scam && band !== "low" && p >= .2;
+  const tone = scam ? "scam" : unsure ? "unsure" : res.label === "PROMO" ? "promo" : "ham";
+
+  $("result").hidden = false;
+  $("verdict").className = "verdict " + tone;
+  $("adviceBox").style.setProperty("--tone", scam ? "var(--red)" : unsure ? "var(--gold)" : "var(--jade)");
+  $("icon").innerHTML = ICONS[tone];
+  $("headline").textContent = scam ? t(band === "high" ? "hScam" : "hScamMaybe") : t(res.label === "PROMO" ? "hPromo" : "hHam");
+  $("subline").textContent = t(scam ? "subScam" : unsure ? "subUnsure" : "subSafe");
+  $("prob").textContent = num(p * 100, 1) + "%";
+
+  const low = stats ? stats.bands.low : null, high = stats ? stats.bands.high : null;
+  const widths = low === null ? [33, 34, 33] : [low * 100, (high - low) * 100, (1 - high) * 100];
+  $("track").querySelectorAll("span").forEach((s, i) => { s.style.flex = `${widths[i]} 1 0`; s.style.opacity = ["low","medium","high"][i] === band ? 1 : .34; });
+  $("needle").style.left = Math.max(.4, Math.min(99.6, p * 100)) + "%";
+
+  $("advice").replaceChildren(...t(scam ? "doScam" : unsure ? "doUnsure" : "doSafe").map(s => el("li", "", s)));
+  const reasons = res.reasons.map(r => lang === "bn" ? REASONS_BN[r] || r : r);
+  $("reasons").replaceChildren(...(reasons.length ? reasons : [t("noReason")]).map(s => el("li", "", s)));
+
+  const effects = new Map(res.word_effects.map(w => [w.word, w.effect]));
+  const max = Math.max(.01, ...res.word_effects.map(w => Math.abs(w.effect)));
+  $("words").replaceChildren();
+  for (const word of text.split(/\s+/)) {
+    const e = effects.get(word) || 0, strength = Math.abs(e) / max;
+    const span = el("span", strength < .12 ? "" : e > 0 ? "up" : "down", word);
+    span.style.setProperty("--a", (strength * .5).toFixed(2));
+    span.title = (e > 0 ? "+" : "") + e.toFixed(3);
+    $("words").append(span, " ");
+  }
+  $("wordsNote").textContent = t(res.word_effects.length ? "wordsNote" : "wordsNone");
+
+  $("split").replaceChildren(...[["SCAM","var(--red)"],["PROMO","var(--gold)"],["HAM","var(--jade)"]].map(([k, color]) => {
+    const row = el("div", "split"), rail = el("div", "rail"), bar = el("div");
+    bar.style.width = res.probabilities[k] * 100 + "%";
+    bar.style.background = color;
+    rail.append(bar);
+    row.append(el("span", "name", t(k)), rail, el("span", "val", num(res.probabilities[k] * 100, 1) + "%"));
+    return row;
+  }));
+}
+
+/* ---------- test results, read from the run log ---------- */
+function dotBox(title, good, okText, noText, note) {
+  const box = el("div", "box"), dots = el("div", "dots"), key = el("div", "key");
+  dots.setAttribute("role", "img");
+  dots.setAttribute("aria-label", title);
+  for (let i = 0; i < 100; i++) dots.append(el("i", i < good ? "" : "miss"));
+  for (const [text, style] of [[okText, "background:var(--jade)"], [noText, "border:2px solid var(--red)"]]) {
+    const item = el("span"), mark = el("i");
+    mark.style.cssText = style;
+    item.append(mark, text);
+    key.append(item);
+  }
+  box.append(el("p", "big", title), dots, key);
+  if (note) { const p = el("p", "note", note); p.style.marginTop = "12px"; box.append(p); }
+  return box;
+}
+
+function renderStats() {
+  const host = $("stats");
+  if (stats === false) { $("resLead").textContent = t("noStats"); host.replaceChildren(); return; }
+  if (!stats) return;
+  const s = stats.test, pct = v => Math.round(v * 100);
+  $("resLead").textContent = fill(t("resLead"), {n:num(s.n), acc:num(s.accuracy * 100, 1), maj:num(s.majority_rate * 100, 1)});
+
+  const caught = pct(s.scam_recall), right = pct(s.scam_precision);
+  const duo = el("div", "duo");
+  duo.append(
+    dotBox(fill(t("caught"), {a:num(caught)}), caught, fill(t("caughtOk"), {a:num(caught)}), fill(t("caughtNo"), {b:num(100 - caught)})),
+    dotBox(fill(t("flagged"), {a:num(right)}), right, fill(t("flaggedOk"), {a:num(right)}), fill(t("flaggedNo"), {b:num(100 - right)}),
+           fill(t("flaggedNote"), {s:num(pct(s.scam_rate))})));
+
+  const cmp = el("div", "box full"), key = el("div", "key");
+  cmp.style.marginTop = "20px";
+  for (const [label, color] of [[t("mModel"), "var(--series-model)"], [t("mBase"), "var(--series-base)"]]) {
+    const item = el("span"), mark = el("i");
+    mark.style.background = color;
+    item.append(mark, label);
+    key.append(item);
+  }
+  cmp.append(el("h3", "", t("cmpTitle")), key);
+  for (const name of ["clean", "banglish", "combined"]) {
+    const group = el("div", "group"), bars = el("div");
+    for (const [who, color, label] of [["model", "var(--series-model)", t("mModel")], ["baseline", "var(--series-base)", t("mBase")]]) {
+      const v = stats.scores[name][who], row = el("div", "hbar"), bar = el("div");
+      bar.style.width = `calc((100% - 56px) * ${v})`;
+      bar.style.background = color;
+      row.title = `${label}: ${num(v * 100, 1)}`;
+      row.append(bar, el("span", "", num(v * 100, 1)));
+      bars.append(row);
+    }
+    group.append(el("span", "", t(name)), bars);
+    cmp.append(group);
+  }
+  const cmpNote = el("p", "note", t("cmpNote"));
+  cmp.append(cmpNote);
+
+  const lower = el("div", "duo");
+  lower.style.marginTop = "20px";
+  const bands = el("div", "box"), table = el("table"), head = el("tr");
+  head.append(...["bandCol", "bandN", "bandRate"].map(k => el("th", "", t(k))));
+  table.append(head);
+  for (const b of stats.bands.table) {
+    const tr = el("tr");
+    tr.append(el("td", "", t("bandNames")[b.band]), el("td", "", num(b.n)), el("td", "", num(b.scam_rate_in_band * 100, 1) + "%"));
+    table.append(tr);
+  }
+  bands.append(el("h3", "", t("bandTitle")), table);
+  lower.append(bands);
+  if (stats.unseen.length) {
+    const recalls = stats.unseen.map(u => u.scam_recall), weak = el("div", "box warn");
+    weak.append(el("h3", "", t("unseenTitle")),
+                el("p", "", fill(t("unseenText"), {lo:num(pct(Math.min(...recalls))), hi:num(pct(Math.max(...recalls)))})));
+    lower.append(weak);
+  }
+  host.replaceChildren(duo, cmp, lower);
+}
+
+/* ---------- background: words from scam messages falling past a filter ---------- */
+function rain() {
+  const canvas = $("rain"), g = canvas.getContext("2d");
+  const words = ["পিন", "OTP", "bKash", "নগদ", "লটারি", "bit.ly/…", "০১৭XXXXXXXX", "verify", "PIN", "টাকা পাঠান", "http://", "block", "0x3F", "101101", "if p >= 0.6:", "scan()", "পুরস্কার", "</>"];
+  let w, h, drops, timer;
+  const pick = () => words[Math.random() * words.length | 0];
+  const make = (x, y) => ({x, y, word:pick(), v:8 + Math.random() * 22, hit:Math.random() < .07});
+  function size() {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    canvas.width = w * ratio; canvas.height = h * ratio;
+    g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    drops = [];
+    for (let x = 14; x < w; x += 128)
+      for (let y = Math.random() * 90; y < h; y += 110 + Math.random() * 90) drops.push(make(x, y));
+    draw(0);
+  }
+  function draw(dt) {
+    g.clearRect(0, 0, w, h);
+    g.font = '13px "JetBrains Mono", Consolas, "Nirmala UI", monospace';
+    for (const d of drops) {
+      d.y += d.v * dt;
+      if (d.y > h + 20) Object.assign(d, make(d.x, -20));
+      g.fillStyle = d.hit ? "rgba(244,72,92,.9)" : "rgba(47,191,143,.46)";
+      g.fillText(d.word, d.x, d.y);
+      if (d.hit) { g.strokeStyle = "rgba(244,72,92,.6)"; g.strokeRect(d.x - 5, d.y - 14, g.measureText(d.word).width + 10, 20); }
+    }
+  }
+  const run = () => { clearInterval(timer); if (!calm && !document.hidden) timer = setInterval(() => draw(1 / 20), 50); };
+  addEventListener("resize", size);
+  document.addEventListener("visibilitychange", run);
+  size(); run();
+}
+
+$("go").onclick = check;
+$("clear").onclick = () => { request++; last = null; $("text").value = ""; count(); $("result").hidden = true; $("go").disabled = false; $("go").textContent = t("go"); $("scanbox").classList.remove("scanning"); idleTrace(); $("text").focus(); };
+$("text").addEventListener("input", count);
+$("text").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) check(); });
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+
+setLang(lang);
+rain();
+fetch("/stats").then(r => r.ok ? r.json() : Promise.reject()).then(d => stats = d, () => stats = false)
+  .then(() => { renderStats(); if (last) renderResult(); });
+fetch("/health").then(r => health = r.ok ? "ok" : "bad", () => health = "bad").then(renderHealth);
+</script>
+</body>
+</html>

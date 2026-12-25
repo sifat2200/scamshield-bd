@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Run full pipeline", "type": "debugpy", "request": "launch",
+      "module": "scamshield", "args": ["all"], "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "Train only", "type": "debugpy", "request": "launch",
+      "module": "scamshield", "args": ["train"], "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "Web app", "type": "debugpy", "request": "launch",
+      "module": "uvicorn", "args": ["app.api:app", "--reload"], "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "Predict a message", "type": "debugpy", "request": "launch",
+      "module": "scamshield", "args": ["predict", "${input:message}"], "cwd": "${workspaceFolder}", "console": "integratedTerminal" }
+  ],
+  "inputs": [ { "id": "message", "type": "promptString", "description": "Message to check" } ]
+}

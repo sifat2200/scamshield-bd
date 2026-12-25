@@ -1,0 +1,99 @@
+# ScamShield BD configuration. Paths are relative to the project root.
+
+seed: 42
+# Extra split seeds for the robustness-of-results study (mean +- std).
+seeds: [42, 7, 13, 21, 99]
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  models_dir: models
+  reports_dir: reports
+
+# One entry per dataset. Put the downloaded file inside `dir`.
+# text_col / label_col may be left empty: the loader then detects them.
+sources:
+  financial_scams:
+    dir: data/raw/financial_scams
+    text_col: ""
+    label_col: ""
+    # This dataset has only scam / ham. Its "ham" may include promotions,
+    # so its ham rows get no 3-class label.
+    has_promo_class: false
+  bttc:
+    dir: data/raw/bttc
+    text_col: Text
+    label_col: Label
+    has_promo_class: true
+  bangla_smish:
+    dir: data/raw/bangla_smish
+    text_col: text
+    label_col: label
+    has_promo_class: true
+
+dedup:
+  # Messages whose character n-gram cosine similarity is at least this value
+  # are put in the same group, so near-copies never straddle train and test.
+  near_dup_threshold: 0.90
+  # At most this many messages per template (same text once numbers, links
+  # and phones are masked). 0 keeps all.
+  max_per_template: 5
+
+split:
+  test_size: 0.15
+  val_size: 0.15
+
+features:
+  char_ngram: [2, 5]
+  word_ngram: [1, 2]
+  max_char_features: 200000
+  max_word_features: 100000
+  min_df: 2
+
+# Model grid searched on the validation set (never on the test set).
+# Every family below is trained; a soft-voting ensemble of the best three
+# families is added automatically. Remove a line to skip a family.
+grid:
+  logreg: {C: [1.0, 4.0, 16.0]}
+  svm: {C: [0.25, 1.0]}
+  sgd: {alpha: [0.00001, 0.0001]}
+  ridge: {alpha: [1.0]}
+  passive_aggressive: {C: [0.1]}
+  cnb: {alpha: [0.1, 0.5]}
+  mnb: {alpha: [0.05, 0.2]}
+  knn: {k: [5, 15]}
+  random_forest: {n_estimators: [300]}
+  extra_trees: {n_estimators: [300]}
+  hist_gboost: {max_iter: [300]}
+  mlp: {hidden: [[256]]}
+
+# The best K validation candidates are re-scored on the validation split of
+# every seed in `seeds`; the best mean wins.
+confirm_top_k: 5
+
+# Wrap the chosen models in 3-fold sigmoid calibration (training rows only).
+calibrate_final: true
+
+# Train the shipped model with attacked copies of training rows (Banglish
+# transliteration, look-alike letters, leetspeak, ...). Model selection is not
+# affected. See the robustness section of the report for the effect.
+adversarial_training: true
+
+# Hand-written messages for scam types the public datasets lack (and normal
+# messages on the same topics). Added to the training rows of the shipped model
+# only; never to validation or test. Remove the line to train without them.
+extra_train: data/handwritten/train_extra.csv
+
+risk_bands:
+  # High band: lowest threshold whose validation precision reaches this value.
+  high_precision: 0.95
+  # Low band: highest threshold that still keeps this validation recall.
+  low_recall: 0.95
+
+robustness:
+  attack_strength: 0.3
+  augment_fraction: 0.5
+
+audit:
+  sample_size: 2000
+  n_permutations: 19

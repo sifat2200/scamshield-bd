@@ -1,0 +1,216 @@
+"""Result figures and REPORT.md, built only from reports/run_log.json and saved models.
+
+Every number in the report comes from the run log, so the README, report and
+app always describe the same model.
+"""
+from __future__ import annotations
+
+import json
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from .config import Config
+from .training import load_model
+
+
+def _fig(cfg, name, fig):
+    fig.tight_layout()
+    fig.savefig(cfg.figures / name, dpi=150)
+    plt.close(fig)
+    return name
+
+
+def result_figures(cfg: Config, log: dict, df: pd.DataFrame) -> list[str]:
+    out = []
+    te = log.get("test_evaluation", {})
+    if "three_class" in te:
+        tc = te["three_class"]
+        cm = np.array(tc["confusion_matrix"], dtype=float)
+        norm = cm / np.maximum(cm.sum(1, keepdims=True), 1)
+        fig, ax = plt.subplots(figsize=(4.8, 4.2))
+        ax.imshow(norm, cmap="Blues", vmin=0, vmax=1)
+        ax.set_xticks(range(3), tc["labels"])
+        ax.set_yticks(range(3), tc["labels"])
+        for i in range(3):
+            for j in range(3):
+                ax.text(j, i, f"{int(cm[i, j])}\n{norm[i, j]:.0%}", ha="center", va="center",
+                        color="white" if norm[i, j] > 0.5 else "black", fontsize=9)
+        ax.set_xlabel("Predicted")
+        ax.set_ylabel("True")
+        ax.set_title("Two-stage model, test set")
+        out.append(_fig(cfg, "result_confusion_matrix.png", fig))
+
+    model_path = cfg.path("models_dir") / "scamshield.joblib"
+    if model_path.exists():
+        model = load_model(model_path)
+        test = df[df["split"] == "test"]
+        y, p = test["is_scam"].to_numpy(), model.scam_proba(test["text"].tolist())
+        bins = np.linspace(0, 1, 11)
+        mids, rates = [], []
+        for lo, hi in zip(bins[:-1], bins[1:]):
+            m = (p >= lo) & ((p < hi) if hi < 1 else (p <= hi))
+            if m.sum() >= 5:
+                mids.append(p[m].mean())
+                rates.append(y[m].mean())
+        fig, ax = plt.subplots(figsize=(4.8, 4.2))
+        ax.plot([0, 1], [0, 1], ls="--", color="grey", lw=1, label="Perfect calibration")
+        ax.plot(mids, rates, marker="o", color="#D1495B", label="Model")
+        ax.axvspan(0, model.bands.low, color="#4C78A8", alpha=0.08)
+        ax.axvspan(model.bands.high, 1, color="#D1495B", alpha=0.08)
+        ax.set_xlabel("Predicted scam probability")
+        ax.set_ylabel("Observed scam rate")
+        ax.set_title("Reliability on the test set")
+        ax.legend(frameon=False, loc="upper left")
+        out.append(_fig(cfg, "result_reliability.png", fig))
+
+    cs = log.get("cross_source", {}).get("matrix", [])
+    if cs:
+        mat = pd.DataFrame(cs).pivot(index="train_source", columns="test_source", values="macro_f1")
+        fig, ax = plt.subplots(figsize=(5.5, 4.2))
+        ax.imshow(mat.to_numpy(), cmap="viridis", vmin=0, vmax=1)
+        ax.set_xticks(range(mat.shape[1]), mat.columns, rotation=20)
+        ax.set_yticks(range(mat.shape[0]), mat.index)
+        for i in range(mat.shape[0]):
+            for j in range(mat.shape[1]):
+                v = mat.iat[i, j]
+                if pd.notna(v):
+                    ax.text(j, i, f"{v:.2f}", ha="center", va="center", color="white" if v < 0.6 else "black")
+        ax.set_xlabel("Test source")
+        ax.set_ylabel("Train source")
+        ax.set_title("Cross-source macro-F1 (scam vs rest)")
+        out.append(_fig(cfg, "result_cross_source.png", fig))
+
+    rb = log.get("robustness", {}).get("table", [])
+    if rb:
+        t = pd.DataFrame(rb).pivot(index="attack", columns="recipe", values="macro_f1")
+        order = ["clean"] + [a for a in t.index if a != "clean"]
+        t = t.reindex(order)[[c for c in ("no_normalization", "normalization", "normalization+adv") if c in t]]
+        fig, ax = plt.subplots(figsize=(8, 4.2))
+        t.plot.bar(ax=ax, color=["#BBBBBB", "#4C78A8", "#2A9D8F"][:t.shape[1]], width=0.8)
+        ax.set_ylim(0, 1.15)
+        ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+        ax.set_ylabel("Macro-F1 (scam vs rest)")
+        ax.set_xlabel("")
+        ax.tick_params(axis="x", rotation=25)
+        ax.set_title("Robustness to evasion attacks")
+        ax.legend(title="Training recipe", frameon=False, loc="upper center", ncol=3)
+        out.append(_fig(cfg, "result_robustness.png", fig))
+    return out
+
+
+def _table(rows: list[dict], cols: list[str]) -> str:
+    if not rows:
+        return "_not run_\n"
+    head = "| " + " | ".join(cols) + " |\n|" + "|".join("---" for _ in cols) + "|\n"
+    body = "".join("| " + " | ".join("" if r.get(c) is None else str(r.get(c)) for c in cols) + " |\n" for r in rows)
+    return head + body
+
+
+def write_report(cfg: Config, log: dict, df: pd.DataFrame) -> str:
+    figs = result_figures(cfg, log, df)
+    te = log.get("test_evaluation", {})
+    L = ["# ScamShield BD: results\n",
+         "_Generated by `python -m scamshield report` from `reports/run_log.json`. Do not edit by hand._\n"]
+
+    prep = log.get("prepare", {})
+    if prep:
+        d = prep["duplicates"]
+        # `rows_after` is the count before the template cap, so subtract what the cap removed.
+        capped = prep.get("template_cap", {}).get("rows_removed", 0)
+        L += ["## Data\n",
+              f"- Rows after cleaning: **{d['rows_after'] - capped}** (from {d['rows_before']}); "
+              f"{d['duplicate_rows_removed']} exact copies, {d['conflicting_rows_removed']} rows with "
+              f"conflicting labels and {capped} rows over the template cap removed.",
+              f"- Template cap: at most {prep.get('template_cap', {}).get('max_per_template')} messages per masked "
+              f"template; {prep.get('template_cap', {}).get('rows_removed', 0)} rows removed from "
+              f"{prep.get('template_cap', {}).get('templates_capped', 0)} templates.",
+              f"- Near-duplicate groups (cosine >= {prep['near_dup_groups']['threshold']}): "
+              f"{prep['near_dup_groups']['n_groups']}; largest group {prep['near_dup_groups']['largest_group']} messages. "
+              "Groups never cross train / validation / test.",
+              f"- Label counts: {prep['label_counts']}; rows with a 3-class label: {prep['label3_known']}.\n"]
+
+    if "signal_audit" in log:
+        sa = log["signal_audit"]
+        L += ["## Gate 1: signal audit\n",
+              f"Cross-validated macro-F1 {sa['cv_macro_f1']} against {sa['shuffled_max']} at best with shuffled "
+              f"labels (p = {sa['p_value']}). Verdict: **{'passed' if sa['passed'] else 'FAILED'}**.\n"]
+    if "source_probe" in log and "majority_rate" in log["source_probe"]:
+        sp = log["source_probe"]
+        L += ["## Shortcut probe\n",
+              f"Predicting the dataset from the text: raw {sp['raw_text_accuracy']}, normalized "
+              f"{sp['normalized_text_accuracy']} (majority rate {sp['majority_rate']}). "
+              "A high value means source-specific style exists; the cross-source results show whether it hurts.\n"]
+
+    ms = log.get("model_selection", {})
+    if ms:
+        L += ["## Gate 2: model selection (validation split only)\n",
+              "Validation decides the ranking. Test macro-F1 is shown for information; it was not used to choose.\n",
+              _table(ms["table"], ["task", "rank", "model", "macro_f1", "pr_auc", "test_macro_f1", "fit_seconds"]),
+              "\n### Confirmation on several split seeds (validation only)\n",
+              _table(ms.get("seed_confirmation", []), ["task", "rank", "model", "val_macro_f1_mean",
+                                                       "val_macro_f1_std", "n_seeds"]),
+              f"\nSelected: scam stage **{ms['best']['scam']['model']}**"
+              + (f", promotion stage **{ms['best']['promo']['model']}**" if "promo" in ms["best"] else "") + ".\n"]
+
+    if te:
+        sv = te["scam_vs_rest"]
+        L += ["## Test set (scored once)\n",
+              f"Scam vs rest: macro-F1 **{sv['macro_f1']}** (95% CI {sv['macro_f1_ci95'][0]}-{sv['macro_f1_ci95'][1]}), "
+              f"scam recall {sv['scam_recall']}, scam precision {sv['scam_precision']}, PR-AUC {sv.get('pr_auc')}, "
+              f"MCC {sv['mcc']}, ECE {sv.get('ece')}. Accuracy {sv['accuracy']} against a majority rate of "
+              f"{sv['majority_rate']}.\n",
+              _table([{"model": k, **v} for k, v in te["baselines"].items()] + [{"model": "selected", **sv}],
+                     ["model", "macro_f1", "scam_recall", "scam_precision", "pr_auc", "accuracy", "majority_rate"]),
+              f"\nMcNemar selected vs baseline: p = {te['mcnemar_vs_baseline']['p_value']}.\n"]
+        if "three_class" in te:
+            a, b = te["three_class"], te["three_class_flat_baseline"]
+            L += ["### Three classes (rows whose source has a promotion label)\n",
+                  _table([{"model": "two-stage (ours)", "macro_f1": a["macro_f1"], **a["per_class_f1"]},
+                          {"model": "flat 3-class baseline", "macro_f1": b["macro_f1"], **b["per_class_f1"]}],
+                         ["model", "macro_f1", "HAM", "PROMO", "SCAM"]),
+                  f"\nMcNemar two-stage vs flat: p = {te['mcnemar_two_stage_vs_flat']['p_value']}.\n"]
+        if "under_attack" in te:
+            extra = te["model"].get("extra_train_rows", 0)
+            if extra:
+                L += [f"\nThe shipped model also trained on {extra} hand-written messages (not real data) for scam "
+                      "types the datasets lack. They are never used for validation or testing. The model grid, "
+                      "cross-source and robustness tables below do not include them.\n"]
+            L += ["### Shipped model under attack (same test rows, transformed)\n",
+                  f"Adversarial training: **{te['model'].get('adversarial_training', False)}**.\n",
+                  _table(te["under_attack"], ["attack", "model", "macro_f1", "scam_recall", "scam_precision"])]
+            if "three_class_banglish" in te:
+                L += [f"\n3-class macro-F1 on Banglish-transliterated test rows: "
+                      f"{te['three_class_banglish']['macro_f1']}.\n"]
+        L += ["### By source\n", _table([{"source": k, **v} for k, v in te["by_source"].items()],
+                                         ["source", "n", "macro_f1", "scam_recall", "scam_precision"]),
+              "\n### By script\n", _table([{"script": k, **v} for k, v in te["by_script"].items()],
+                                          ["script", "n", "macro_f1", "scam_recall", "scam_precision"]),
+              f"\n### Risk bands (cut points {te['risk_bands']['low']} / {te['risk_bands']['high']} chosen on validation)\n",
+              _table(te["risk_bands"]["table"], ["band", "n", "share_of_messages", "scam_rate_in_band"])]
+
+    if "multi_seed" in log:
+        L += ["\n## Stability over split seeds\n",
+              _table(log["multi_seed"]["summary"], ["model", "macro_f1_mean", "macro_f1_std",
+                                                    "scam_recall_mean", "scam_recall_std"])]
+    if "cross_source" in log:
+        L += ["\n## Cross-source transfer\n", _table(log["cross_source"]["matrix"],
+                                                    ["train_source", "test_source", "macro_f1", "scam_recall", "n_test"]),
+              "\nLeave one source out:\n", _table(log["cross_source"]["leave_one_source_out"],
+                                                  ["held_out", "macro_f1", "scam_recall", "n_test"])]
+    if "robustness" in log:
+        L += ["\n## Robustness to evasion attacks\n",
+              _table(log["robustness"]["table"], ["recipe", "attack", "macro_f1", "scam_recall"])]
+
+    L += ["\n## Figures\n"] + [f"![{f}](figures/{f})" for f in sorted(set(log.get("eda", {}).get("figures", []) + figs))]
+    env = log.get("environment", {})
+    L += ["\n## Environment\n", "```", json.dumps(env, indent=1), "```",
+          "\n## Data licences\n",
+          "All three datasets are listed under CC BY 4.0 on their pages; cite them (see README)."]
+    text = "\n".join(L) + "\n"
+    (cfg.path("reports_dir") / "REPORT.md").write_text(text, encoding="utf-8")
+    return text

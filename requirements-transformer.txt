@@ -1,0 +1,5 @@
+# Optional: transformer fine-tuning (scripts/train_transformer.py).
+# For an NVIDIA GPU, install torch from https://pytorch.org first for your CUDA version.
+torch>=2.2
+transformers>=4.40
+sentencepiece>=0.2

@@ -245,4 +245,4 @@ Leave one source out:
 
 ## Data licences
 
-All three datasets are listed under CC BY 4.0 on their pages; cite them (see README).
+Licences: BanglaBarta is CC BY-NC-SA 4.0 (non-commercial), the other datasets CC BY 4.0. Cite them (see NOTICE.md).

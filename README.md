@@ -4,7 +4,7 @@ Detects **scam**, **promotional** and **normal** messages in Bangla, English and
 
 [![Live demo](https://img.shields.io/badge/live_demo-open-1f9e77)](https://sifat2200.github.io/scamshield-bd/)
 ![Python](https://img.shields.io/badge/python-3.10%2B-257de0)
-![Licence](https://img.shields.io/badge/licence-MIT-666666)
+![Code licence](https://img.shields.io/badge/code-MIT-666666) ![Model licence](https://img.shields.io/badge/model-CC%20BY--NC--SA%204.0-666666)
 
 ## [Try it in your browser](https://sifat2200.github.io/scamshield-bd/)
 
@@ -97,7 +97,7 @@ Most SMS-spam projects train one classifier on one dataset and report accuracy. 
 | `data/raw/bttc/` | BTTC: Bangla Tri-class Text Corpus (Mendeley Data, V1), DOI [10.17632/5wrm959d6f.1](https://doi.org/10.17632/5wrm959d6f.1) | HAM, PROMO, SPAM (SMS and Telegram) | CC BY 4.0 | `python scripts/download_data.py` |
 | `data/raw/bangla_smish/` | Bangla SMS Dataset for Smishing Detection (IEEE DataPort), DOI [10.21227/vxz9-ak04](https://doi.org/10.21227/vxz9-ak04) | Normal, Smish, Promotional | CC BY 4.0 | By hand: needs an IEEE DataPort login. Save `bangla_smish.csv` in the folder |
 
-No IEEE access? `python scripts/download_data.py --banglabarta` fetches BanglaBarta (Mendeley Data, DOI [10.17632/jfkfbw3gzh](https://doi.org/10.17632/jfkfbw3gzh)) into the same folder. It comes from the same authors, has the same three classes and is openly downloadable. Use one of the two, not both.
+No IEEE access? `python scripts/download_data.py --banglabarta` fetches BanglaBarta (Mendeley Data, DOI [10.17632/jfkfbw3gzh](https://doi.org/10.17632/jfkfbw3gzh)) into the same folder. It comes from the same authors, has the same three classes and is openly downloadable. Its licence is CC BY-NC-SA 4.0 (non-commercial). Use one of the two, not both.
 
 Then check what the loader sees:
 
@@ -268,4 +268,4 @@ Real run on Financial scams (523), BTTC (10,283) and BanglaBarta (2,772) message
 
 ## Licence
 
-MIT for the code (see `LICENSE`). The datasets keep their own CC BY 4.0 licences.
+The code is MIT (see [LICENSE](LICENSE)). The published model is **CC BY-NC-SA 4.0, non-commercial use only**, because it was trained on BanglaBarta. The datasets keep their own licences. Details and credits are in [NOTICE.md](NOTICE.md).

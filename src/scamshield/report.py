@@ -210,7 +210,7 @@ def write_report(cfg: Config, log: dict, df: pd.DataFrame) -> str:
     env = log.get("environment", {})
     L += ["\n## Environment\n", "```", json.dumps(env, indent=1), "```",
           "\n## Data licences\n",
-          "All three datasets are listed under CC BY 4.0 on their pages; cite them (see README)."]
+          "Licences: BanglaBarta is CC BY-NC-SA 4.0 (non-commercial), the other datasets CC BY 4.0. Cite them (see NOTICE.md)."]
     text = "\n".join(L) + "\n"
     (cfg.path("reports_dir") / "REPORT.md").write_text(text, encoding="utf-8")
     return text

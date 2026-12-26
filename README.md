@@ -58,7 +58,7 @@ python -m venv .venv
 pip install -r requirements.txt
 pip install -e .
 python scripts/download_data.py
-python -m pytest            # 16 tests on small made-up data, about 15 s
+python -m pytest            # 17 tests on small made-up data, about 15 s
 ```
 
 In VS Code, choose the `.venv` interpreter. The Run and Debug panel has ready entries: *Run full pipeline*, *Train only*, *Web app* and *Predict a message*.
@@ -101,7 +101,7 @@ python scripts/train_transformer.py --model csebuetnlp/banglabert --task scam
 ```
 raw files ──> unify labels ──> normalize ──> drop exact duplicates ──> near-duplicate groups
           ──> stratified group split (70/15/15, by source x scam)
-          ──> features: char 2-5-gram TF-IDF + word 1-2-gram TF-IDF + 22 risk-indicator and shape features
+          ──> features: char 2-5-gram TF-IDF + word 1-2-gram TF-IDF + 23 risk-indicator and shape features
           ──> stage 1: scam vs rest (all rows)      ┐  each picked on validation from 12 model
           ──> stage 2: promotion vs normal          ┘  families and a soft-voting ensemble
           ──> P(SCAM)=p1, P(PROMO)=(1-p1)q, P(HAM)=(1-p1)(1-q)
@@ -150,24 +150,24 @@ Real run on Financial scams (523), BTTC (10,283) and BanglaBarta (2,772) message
 **Model selection.**
 - 19 configurations from 12 families were trained, plus an automatic soft-voting ensemble and a majority-class baseline. The families were logistic regression, linear SVM, SGD, ridge, passive-aggressive, complement and multinomial NB, KNN, random forest, extra trees, histogram gradient boosting and MLP.
 - The top 5 were re-scored on validation splits from 5 seeds.
-- Chosen: scam stage `ensemble(extra_trees(n_estimators=300)+svm(C=0.25)+ridge(alpha=1.0))`, promotion stage `mlp(hidden=[256])`.
+- Chosen: scam stage `ensemble(extra_trees(n_estimators=300)+svm(C=0.25)+ridge(alpha=1.0))`, promotion stage `passive_aggressive(C=0.1)`.
 
-**Shipped model.** The selected models are trained with attacked copies of training rows (adversarial training) and sigmoid calibration. The shipped model also trains on 168 hand-written messages in [`data/handwritten/train_extra.csv`](data/handwritten/train_extra.csv): "sent you money by mistake", prize-fee and parcel-fee scams (still the weakest of the three), plus normal messages on the same topics, including congratulations about jobs and prizes. They are never used for model selection, validation or testing.
+**Shipped model.** The selected models are trained with attacked copies of training rows (adversarial training) and sigmoid calibration. The shipped model also trains on 204 hand-written messages in [`data/handwritten/train_extra.csv`](data/handwritten/train_extra.csv): "sent you money by mistake", prize-fee and parcel-fee scams (still the weakest of the three), plus normal messages on the same topics, including congratulations about jobs and prizes and ordinary fee reminders. They are never used for model selection, validation or testing.
 
 | Test set (scored once) | Shipped model | Logistic regression baseline |
 |---|---|---|
-| Clean text, macro-F1 | **0.9367** (95% CI 0.9225-0.9503) | 0.9417 |
-| Banglish (transliterated test rows), macro-F1 | **0.9263** | 0.7136 |
-| All attacks combined, macro-F1 | **0.9244** | 0.7114 |
-| Scam recall / precision (clean) | 0.8945 / 0.9443 | |
-| PR-AUC / calibration error (ECE) | 0.9789 / 0.022 | |
-| Accuracy (majority rate) | 0.9418 (0.6324) | |
-| 3-class macro-F1 (clean / Banglish) | 0.908 / 0.876 | flat 3-class: 0.9155 (clean) |
+| Clean text, macro-F1 | **0.9352** (95% CI 0.9209-0.9483) | 0.9417 |
+| Banglish (transliterated test rows), macro-F1 | **0.9227** | 0.7159 |
+| All attacks combined, macro-F1 | **0.9193** | 0.7129 |
+| Scam recall / precision (clean) | 0.8945 / 0.9403 | |
+| PR-AUC / calibration error (ECE) | 0.9794 / 0.021 | |
+| Accuracy (majority rate) | 0.9403 (0.6324) | |
+| 3-class macro-F1 (clean / Banglish) | 0.906 / 0.878 | flat 3-class: 0.9143 (clean) |
 
 **What the numbers say.**
-- On clean text the best models are within noise of each other. Adversarial training costs about 0.007 macro-F1 on clean text. In return it keeps the model working on Banglish and obfuscated scams, where the plain baseline falls to about 0.71.
-- The plain baseline's Banglish failure is false alarms: scam precision 0.5637.
-- Generalization across datasets is the main weakness. Leave-one-dataset-out macro-F1 is bangla_smish 0.7137, bttc 0.8313, financial_scams 0.5043.
+- On clean text the best models are within noise of each other. Adversarial training costs about 0.006 macro-F1 on clean text. In return it keeps the model working on Banglish and obfuscated scams, where the plain baseline falls to about 0.71.
+- The plain baseline's Banglish failure is false alarms: scam precision 0.5657.
+- Generalization across datasets is the main weakness. Leave-one-dataset-out macro-F1 is bangla_smish 0.7137, bttc 0.8317, financial_scams 0.5043.
 - The two-stage design did not beat a flat 3-class model on these data; the report states this plainly.
 
 ## Limits

@@ -23,46 +23,46 @@ Validation decides the ranking. Test macro-F1 is shown for information; it was n
 
 | task | rank | model | macro_f1 | pr_auc | test_macro_f1 | fit_seconds |
 |---|---|---|---|---|---|---|
-| scam | 1 | ensemble(extra_trees(n_estimators=300)+svm(C=0.25)+ridge(alpha=1.0)) | 0.9503 | 0.9836 | 0.9394 | 10.6 |
-| scam | 2 | extra_trees(n_estimators=300) | 0.9439 | 0.9814 | 0.9378 | 8.7 |
+| scam | 1 | ensemble(extra_trees(n_estimators=300)+svm(C=0.25)+ridge(alpha=1.0)) | 0.9503 | 0.9836 | 0.9394 | 10.3 |
+| scam | 2 | extra_trees(n_estimators=300) | 0.9439 | 0.9814 | 0.9378 | 18.4 |
 | scam | 3 | svm(C=0.25) | 0.9431 | 0.9809 | 0.9409 | 0.6 |
 | scam | 4 | ridge(alpha=1.0) | 0.9431 | 0.9803 | 0.937 | 1.9 |
-| scam | 5 | passive_aggressive(C=0.1) | 0.943 | 0.9814 | 0.9418 | 0.7 |
-| scam | 6 | knn(k=5) | 0.9426 | 0.9501 | 0.9408 | 2.0 |
-| scam | 7 | random_forest(n_estimators=300) | 0.9412 | 0.9772 | 0.9338 | 6.5 |
-| scam | 8 | logreg(C=4.0) | 0.9404 | 0.9836 | 0.9407 | 1.1 |
-| scam | 9 | svm(C=1.0) | 0.94 | 0.9817 | 0.9426 | 0.9 |
-| scam | 10 | logreg(C=16.0) | 0.9387 | 0.9836 | 0.9398 | 1.2 |
-| scam | 11 | mlp(hidden=[256]) | 0.9374 | 0.9815 | 0.9427 | 13.0 |
-| scam | 12 | logreg(C=1.0) | 0.9365 | 0.9819 | 0.9375 | 0.7 |
-| scam | 13 | sgd(alpha=1e-05) | 0.9353 | 0.8983 | 0.9356 | 0.3 |
-| scam | 14 | hist_gboost(max_iter=300) | 0.9305 | 0.9773 | 0.9313 | 62.6 |
-| scam | 15 | sgd(alpha=0.0001) | 0.9281 | 0.9687 | 0.9315 | 0.1 |
-| scam | 16 | knn(k=15) | 0.9269 | 0.9653 | 0.9304 | 2.1 |
-| scam | 17 | mnb(alpha=0.2) | 0.9216 | 0.9622 | 0.922 | 0.2 |
-| scam | 18 | cnb(alpha=0.1) | 0.9203 | 0.9636 | 0.9222 | 0.2 |
+| scam | 5 | passive_aggressive(C=0.1) | 0.943 | 0.9814 | 0.9418 | 0.8 |
+| scam | 6 | knn(k=5) | 0.9426 | 0.95 | 0.9408 | 1.9 |
+| scam | 7 | random_forest(n_estimators=300) | 0.9412 | 0.9772 | 0.9338 | 7.6 |
+| scam | 8 | logreg(C=4.0) | 0.9404 | 0.9837 | 0.9399 | 1.3 |
+| scam | 9 | svm(C=1.0) | 0.94 | 0.9816 | 0.9409 | 0.7 |
+| scam | 10 | sgd(alpha=1e-05) | 0.9398 | 0.9167 | 0.9324 | 0.3 |
+| scam | 11 | logreg(C=16.0) | 0.9387 | 0.9837 | 0.939 | 1.3 |
+| scam | 12 | mlp(hidden=[256]) | 0.9374 | 0.9815 | 0.9427 | 15.8 |
+| scam | 13 | logreg(C=1.0) | 0.9365 | 0.9819 | 0.9375 | 0.8 |
+| scam | 14 | hist_gboost(max_iter=300) | 0.9305 | 0.9773 | 0.9313 | 120.6 |
+| scam | 15 | sgd(alpha=0.0001) | 0.9281 | 0.9683 | 0.9331 | 0.2 |
+| scam | 16 | knn(k=15) | 0.9269 | 0.9653 | 0.9304 | 2.0 |
+| scam | 17 | mnb(alpha=0.2) | 0.9216 | 0.9623 | 0.922 | 0.1 |
+| scam | 18 | cnb(alpha=0.1) | 0.9203 | 0.9636 | 0.9222 | 0.3 |
 | scam | 19 | mnb(alpha=0.05) | 0.9194 | 0.9641 | 0.9229 | 0.2 |
 | scam | 20 | cnb(alpha=0.5) | 0.917 | 0.96 | 0.9179 | 0.2 |
 | scam | 21 | majority | 0.3872 | 0.3681 | 0.3874 | 0.0 |
-| promo | 1 | ensemble(random_forest(n_estimators=300)+mlp(hidden=[256])+extra_trees(n_estimators=300)) | 0.9548 | 0.9955 | 0.9479 | 19.4 |
-| promo | 2 | random_forest(n_estimators=300) | 0.9534 | 0.9946 | 0.9424 | 4.2 |
-| promo | 3 | mlp(hidden=[256]) | 0.9524 | 0.9932 | 0.9497 | 9.0 |
-| promo | 4 | extra_trees(n_estimators=300) | 0.9494 | 0.9951 | 0.9491 | 6.2 |
-| promo | 5 | passive_aggressive(C=0.1) | 0.9486 | 0.9931 | 0.9485 | 0.3 |
-| promo | 6 | logreg(C=16.0) | 0.9461 | 0.9944 | 0.9471 | 0.6 |
-| promo | 7 | sgd(alpha=0.0001) | 0.9444 | 0.9887 | 0.9442 | 0.1 |
-| promo | 8 | cnb(alpha=0.1) | 0.9438 | 0.9898 | 0.9286 | 0.1 |
-| promo | 9 | logreg(C=4.0) | 0.9437 | 0.9947 | 0.9446 | 0.5 |
-| promo | 10 | ridge(alpha=1.0) | 0.9437 | 0.9932 | 0.9459 | 0.8 |
-| promo | 11 | svm(C=1.0) | 0.9423 | 0.9934 | 0.9471 | 0.6 |
-| promo | 12 | svm(C=0.25) | 0.9412 | 0.9931 | 0.9472 | 0.3 |
-| promo | 13 | mnb(alpha=0.05) | 0.9412 | 0.9901 | 0.9299 | 0.1 |
-| promo | 14 | mnb(alpha=0.2) | 0.9411 | 0.9899 | 0.9311 | 0.1 |
-| promo | 15 | knn(k=15) | 0.9379 | 0.9886 | 0.9422 | 0.7 |
-| promo | 16 | hist_gboost(max_iter=300) | 0.9377 | 0.9946 | 0.9413 | 79.0 |
-| promo | 17 | logreg(C=1.0) | 0.9374 | 0.9943 | 0.9303 | 0.4 |
+| promo | 1 | hist_gboost(max_iter=300) | 0.951 | 0.9949 | 0.9438 | 148.1 |
+| promo | 2 | random_forest(n_estimators=300) | 0.9507 | 0.9946 | 0.941 | 6.4 |
+| promo | 3 | passive_aggressive(C=0.1) | 0.95 | 0.993 | 0.9485 | 0.3 |
+| promo | 4 | ensemble(hist_gboost(max_iter=300)+random_forest(n_estimators=300)+passive_aggressive(C=0.1)) | 0.9497 | 0.9951 | 0.9451 | 158.4 |
+| promo | 5 | extra_trees(n_estimators=300) | 0.9469 | 0.995 | 0.9505 | 16.3 |
+| promo | 6 | logreg(C=16.0) | 0.9461 | 0.9945 | 0.9471 | 0.5 |
+| promo | 7 | mlp(hidden=[256]) | 0.9459 | 0.9933 | 0.9495 | 17.7 |
+| promo | 8 | ridge(alpha=1.0) | 0.945 | 0.9932 | 0.9459 | 0.7 |
+| promo | 9 | sgd(alpha=0.0001) | 0.9444 | 0.9894 | 0.9455 | 0.1 |
+| promo | 10 | cnb(alpha=0.1) | 0.9438 | 0.9898 | 0.9286 | 0.1 |
+| promo | 11 | logreg(C=4.0) | 0.9436 | 0.9947 | 0.946 | 0.3 |
+| promo | 12 | svm(C=1.0) | 0.9423 | 0.9934 | 0.9471 | 0.4 |
+| promo | 13 | svm(C=0.25) | 0.9412 | 0.9931 | 0.9472 | 0.3 |
+| promo | 14 | mnb(alpha=0.05) | 0.9412 | 0.9902 | 0.9299 | 0.1 |
+| promo | 15 | mnb(alpha=0.2) | 0.9411 | 0.9899 | 0.9311 | 0.1 |
+| promo | 16 | knn(k=15) | 0.9379 | 0.9886 | 0.9422 | 0.6 |
+| promo | 17 | logreg(C=1.0) | 0.9374 | 0.9944 | 0.9317 | 0.3 |
 | promo | 18 | cnb(alpha=0.5) | 0.9368 | 0.9902 | 0.9293 | 0.1 |
-| promo | 19 | sgd(alpha=1e-05) | 0.9347 | 0.9458 | 0.9452 | 0.2 |
+| promo | 19 | sgd(alpha=1e-05) | 0.9347 | 0.9458 | 0.9452 | 0.1 |
 | promo | 20 | knn(k=5) | 0.9335 | 0.978 | 0.941 | 0.7 |
 | promo | 21 | majority | 0.3898 | 0.6389 | 0.3969 | 0.0 |
 
@@ -72,44 +72,44 @@ Validation decides the ranking. Test macro-F1 is shown for information; it was n
 | task | rank | model | val_macro_f1_mean | val_macro_f1_std | n_seeds |
 |---|---|---|---|---|---|
 | scam | 1 | ensemble(extra_trees(n_estimators=300)+svm(C=0.25)+ridge(alpha=1.0)) | 0.9481 | 0.0045 | 5 |
-| scam | 2 | passive_aggressive(C=0.1) | 0.9459 | 0.0037 | 5 |
-| scam | 3 | ridge(alpha=1.0) | 0.9454 | 0.0048 | 5 |
+| scam | 2 | passive_aggressive(C=0.1) | 0.9456 | 0.0029 | 5 |
+| scam | 3 | ridge(alpha=1.0) | 0.9455 | 0.0048 | 5 |
 | scam | 4 | svm(C=0.25) | 0.9444 | 0.003 | 5 |
 | scam | 5 | extra_trees(n_estimators=300) | 0.9405 | 0.0046 | 5 |
-| promo | 1 | mlp(hidden=[256]) | 0.9457 | 0.0155 | 5 |
-| promo | 2 | passive_aggressive(C=0.1) | 0.9448 | 0.0123 | 5 |
-| promo | 3 | ensemble(random_forest(n_estimators=300)+mlp(hidden=[256])+extra_trees(n_estimators=300)) | 0.9446 | 0.0109 | 5 |
-| promo | 4 | extra_trees(n_estimators=300) | 0.9406 | 0.0101 | 5 |
-| promo | 5 | random_forest(n_estimators=300) | 0.9392 | 0.013 | 5 |
+| promo | 1 | passive_aggressive(C=0.1) | 0.945 | 0.0124 | 5 |
+| promo | 2 | ensemble(hist_gboost(max_iter=300)+random_forest(n_estimators=300)+passive_aggressive(C=0.1)) | 0.944 | 0.0106 | 5 |
+| promo | 3 | hist_gboost(max_iter=300) | 0.9406 | 0.0136 | 5 |
+| promo | 4 | extra_trees(n_estimators=300) | 0.9404 | 0.0085 | 5 |
+| promo | 5 | random_forest(n_estimators=300) | 0.9381 | 0.0123 | 5 |
 
 
-Selected: scam stage **ensemble(extra_trees(n_estimators=300)+svm(C=0.25)+ridge(alpha=1.0))**, promotion stage **mlp(hidden=[256])**.
+Selected: scam stage **ensemble(extra_trees(n_estimators=300)+svm(C=0.25)+ridge(alpha=1.0))**, promotion stage **passive_aggressive(C=0.1)**.
 
 ## Test set (scored once)
 
-Scam vs rest: macro-F1 **0.9367** (95% CI 0.9225-0.9503), scam recall 0.8945, scam precision 0.9443, PR-AUC 0.9789, MCC 0.8743, ECE 0.022. Accuracy 0.9418 against a majority rate of 0.6324.
+Scam vs rest: macro-F1 **0.9352** (95% CI 0.9209-0.9483), scam recall 0.8945, scam precision 0.9403, PR-AUC 0.9794, MCC 0.871, ECE 0.0214. Accuracy 0.9403 against a majority rate of 0.6324.
 
 | model | macro_f1 | scam_recall | scam_precision | pr_auc | accuracy | majority_rate |
 |---|---|---|---|---|---|---|
 | majority | 0.3874 | 0.0 | 0.0 | 0.3676 | 0.6324 | 0.6324 |
 | logreg(C=4.0) | 0.9417 | 0.9047 | 0.9469 | 0.9757 | 0.9463 | 0.6324 |
-| selected | 0.9367 | 0.8945 | 0.9443 | 0.9789 | 0.9418 | 0.6324 |
+| selected | 0.9352 | 0.8945 | 0.9403 | 0.9794 | 0.9403 | 0.6324 |
 
 
-McNemar selected vs baseline: p = 0.26318.
+McNemar selected vs baseline: p = 0.1338.
 
 ### Three classes (rows whose source has a promotion label)
 
 | model | macro_f1 | HAM | PROMO | SCAM |
 |---|---|---|---|---|
-| two-stage (ours) | 0.908 | 0.8612 | 0.9411 | 0.9216 |
-| flat 3-class baseline | 0.9155 | 0.8694 | 0.949 | 0.928 |
+| two-stage (ours) | 0.9061 | 0.8562 | 0.9424 | 0.9197 |
+| flat 3-class baseline | 0.9143 | 0.866 | 0.949 | 0.928 |
 
 
-McNemar two-stage vs flat: p = 0.24296.
+McNemar two-stage vs flat: p = 0.16415.
 
 
-The shipped model also trained on 168 hand-written messages (not real data) for scam types the datasets lack. They are never used for validation or testing. The model grid, cross-source and robustness tables below do not include them.
+The shipped model also trained on 204 hand-written messages (not real data) for scam types the datasets lack. They are never used for validation or testing. The model grid, cross-source and robustness tables below do not include them.
 
 ### Shipped model under attack (same test rows, transformed)
 
@@ -117,20 +117,20 @@ Adversarial training: **True**.
 
 | attack | model | macro_f1 | scam_recall | scam_precision |
 |---|---|---|---|---|
-| banglish | shipped model | 0.9263 | 0.8844 | 0.9277 |
-| banglish | logreg(C=4.0) | 0.7136 | 0.9777 | 0.5637 |
-| combined | shipped model | 0.9244 | 0.8742 | 0.9329 |
-| combined | logreg(C=4.0) | 0.7114 | 0.9777 | 0.5618 |
+| banglish | shipped model | 0.9227 | 0.8702 | 0.9326 |
+| banglish | logreg(C=4.0) | 0.7159 | 0.9777 | 0.5657 |
+| combined | shipped model | 0.9193 | 0.8621 | 0.932 |
+| combined | logreg(C=4.0) | 0.7129 | 0.9777 | 0.5631 |
 
 
-3-class macro-F1 on Banglish-transliterated test rows: 0.876.
+3-class macro-F1 on Banglish-transliterated test rows: 0.8776.
 
 ### By source
 
 | source | n | macro_f1 | scam_recall | scam_precision |
 |---|---|---|---|---|
 | financial_scams | 74 | 0.9024 | 0.9091 | 0.9302 |
-| bttc | 1102 | 0.9345 | 0.8883 | 0.9382 |
+| bttc | 1102 | 0.9326 | 0.8883 | 0.933 |
 | bangla_smish | 165 | 0.9567 | 0.9178 | 0.9853 |
 
 
@@ -139,39 +139,39 @@ Adversarial training: **True**.
 | script | n | macro_f1 | scam_recall | scam_precision |
 |---|---|---|---|---|
 | english | 67 | 0.9237 | 0.9286 | 0.8966 |
-| bangla | 1067 | 0.9327 | 0.8702 | 0.9517 |
+| bangla | 1067 | 0.9307 | 0.8702 | 0.9459 |
 | mixed | 206 | 0.9514 | 0.9709 | 0.9346 |
 
 
-### Risk bands (cut points 0.1974 / 0.6 chosen on validation)
+### Risk bands (cut points 0.212 / 0.6 chosen on validation)
 
 | band | n | share_of_messages | scam_rate_in_band |
 |---|---|---|---|
-| low | 825 | 0.6152 | 0.0327 |
-| medium | 60 | 0.0447 | 0.55 |
-| high | 456 | 0.34 | 0.9496 |
+| low | 827 | 0.6167 | 0.0339 |
+| medium | 54 | 0.0403 | 0.5185 |
+| high | 460 | 0.343 | 0.95 |
 
 
 ## Stability over split seeds
 
 | model | macro_f1_mean | macro_f1_std | scam_recall_mean | scam_recall_std |
 |---|---|---|---|---|
-| baseline | 0.9405 | 0.004 | 0.9117 | 0.0067 |
-| selected | 0.9401 | 0.0024 | 0.9008 | 0.0042 |
+| baseline | 0.9406 | 0.0042 | 0.9121 | 0.007 |
+| selected | 0.9402 | 0.0036 | 0.9052 | 0.0064 |
 
 
 ## Cross-source transfer
 
 | train_source | test_source | macro_f1 | scam_recall | n_test |
 |---|---|---|---|---|
-| bangla_smish | bangla_smish | 0.9629 | 0.9315 | 165 |
-| bangla_smish | bttc | 0.8279 | 0.7899 | 1102 |
+| bangla_smish | bangla_smish | 0.9691 | 0.9452 | 165 |
+| bangla_smish | bttc | 0.825 | 0.7872 | 1102 |
 | bangla_smish | financial_scams | 0.6757 | 0.5682 | 74 |
-| bttc | bangla_smish | 0.6857 | 0.411 | 165 |
-| bttc | bttc | 0.9329 | 0.8963 | 1102 |
+| bttc | bangla_smish | 0.6942 | 0.4247 | 165 |
+| bttc | bttc | 0.9337 | 0.8936 | 1102 |
 | bttc | financial_scams | 0.3959 | 0.6591 | 74 |
 | financial_scams | bangla_smish | 0.7628 | 0.7945 | 165 |
-| financial_scams | bttc | 0.5975 | 0.6729 | 1102 |
+| financial_scams | bttc | 0.5948 | 0.6809 | 1102 |
 | financial_scams | financial_scams | 0.9138 | 0.9773 | 74 |
 
 
@@ -180,7 +180,7 @@ Leave one source out:
 | held_out | macro_f1 | scam_recall | n_test |
 |---|---|---|---|
 | bangla_smish | 0.7137 | 0.4384 | 165 |
-| bttc | 0.8313 | 0.7872 | 1102 |
+| bttc | 0.8317 | 0.7926 | 1102 |
 | financial_scams | 0.5043 | 0.9318 | 74 |
 
 
@@ -188,33 +188,33 @@ Leave one source out:
 
 | recipe | attack | macro_f1 | scam_recall |
 |---|---|---|---|
-| no_normalization | clean | 0.9388 | 0.9128 |
-| no_normalization | homoglyph | 0.939 | 0.9209 |
-| no_normalization | zero_width | 0.9197 | 0.8742 |
-| no_normalization | leetspeak | 0.941 | 0.9087 |
-| no_normalization | spaced_letters | 0.9348 | 0.9108 |
-| no_normalization | bangla_digits | 0.9279 | 0.8864 |
-| no_normalization | defanged_links | 0.9395 | 0.9108 |
-| no_normalization | banglish | 0.6856 | 0.9858 |
-| no_normalization | combined | 0.7882 | 0.9351 |
-| normalization | clean | 0.9411 | 0.9108 |
-| normalization | homoglyph | 0.9411 | 0.9108 |
-| normalization | zero_width | 0.9411 | 0.9108 |
-| normalization | leetspeak | 0.9411 | 0.9108 |
-| normalization | spaced_letters | 0.9411 | 0.9108 |
-| normalization | bangla_digits | 0.9411 | 0.9108 |
-| normalization | defanged_links | 0.9411 | 0.9108 |
-| normalization | banglish | 0.7084 | 0.9838 |
-| normalization | combined | 0.7001 | 0.9838 |
-| normalization+adv | clean | 0.9341 | 0.8844 |
-| normalization+adv | homoglyph | 0.9341 | 0.8844 |
-| normalization+adv | zero_width | 0.9341 | 0.8844 |
+| no_normalization | clean | 0.9404 | 0.9148 |
+| no_normalization | homoglyph | 0.9374 | 0.9189 |
+| no_normalization | zero_width | 0.9223 | 0.8803 |
+| no_normalization | leetspeak | 0.9402 | 0.9067 |
+| no_normalization | spaced_letters | 0.9357 | 0.9128 |
+| no_normalization | bangla_digits | 0.9287 | 0.8864 |
+| no_normalization | defanged_links | 0.9403 | 0.9108 |
+| no_normalization | banglish | 0.6794 | 0.9858 |
+| no_normalization | combined | 0.7818 | 0.9371 |
+| normalization | clean | 0.9394 | 0.9067 |
+| normalization | homoglyph | 0.9394 | 0.9067 |
+| normalization | zero_width | 0.9394 | 0.9067 |
+| normalization | leetspeak | 0.9394 | 0.9067 |
+| normalization | spaced_letters | 0.9394 | 0.9067 |
+| normalization | bangla_digits | 0.9394 | 0.9067 |
+| normalization | defanged_links | 0.9394 | 0.9067 |
+| normalization | banglish | 0.7084 | 0.9797 |
+| normalization | combined | 0.6978 | 0.9797 |
+| normalization+adv | clean | 0.9333 | 0.8844 |
+| normalization+adv | homoglyph | 0.9333 | 0.8844 |
+| normalization+adv | zero_width | 0.9333 | 0.8844 |
 | normalization+adv | leetspeak | 0.9333 | 0.8844 |
-| normalization+adv | spaced_letters | 0.9341 | 0.8844 |
-| normalization+adv | bangla_digits | 0.9341 | 0.8844 |
-| normalization+adv | defanged_links | 0.9341 | 0.8844 |
-| normalization+adv | banglish | 0.9158 | 0.8722 |
-| normalization+adv | combined | 0.9172 | 0.8682 |
+| normalization+adv | spaced_letters | 0.9333 | 0.8844 |
+| normalization+adv | bangla_digits | 0.9333 | 0.8844 |
+| normalization+adv | defanged_links | 0.9333 | 0.8844 |
+| normalization+adv | banglish | 0.9157 | 0.8702 |
+| normalization+adv | combined | 0.9171 | 0.8661 |
 
 
 ## Figures
@@ -239,7 +239,7 @@ Leave one source out:
  "pandas": "3.0.5",
  "scipy": "1.18.1",
  "scikit-learn": "1.9.0",
- "timestamp_utc": "2026-12-25T22:40:25+00:00"
+ "timestamp_utc": "2026-12-26T00:57:13+00:00"
 }
 ```
 

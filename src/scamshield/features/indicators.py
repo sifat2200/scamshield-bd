@@ -34,6 +34,33 @@ _UPAY_BN = (r"(?<=/)উপায়|(?<=নগদ,)উপায়|উপায�
             r"থেকে (?:রিচার্জ|টাকা)))")
 _NAGAD_BN = _BN_START + r"নগদ(?!\s*(?:অর্থ|টাকা|মূল্য|৳|পুরস্কার|ছাড়))"
 
+# A fee counts only when someone is asked to pay it: "fee Tk 5" in a transaction
+# notice or "no processing fee" in an advert must not fire.
+_GAP = r"(?:[^.!?।]|\.(?=\d)|(?<=\btk)\.)"  # stay inside the sentence; 9.25 and "tk." are fine
+_FEE_EN = (r"(?<!\bin )(?<!\bno )(?<!without )(?<!without any )(?<!zero )(?<!free of )"
+           r"\b(?:fees?|charges?|dut(?:y|ies)|tax|penalty|postage|(?:(?<=the )|(?<=a )|(?<=your ))fine)\b")
+_PAY_EN = (r"(?<!\bnot )(?<!\bnever )(?<!no need to )(?<!not need to )"
+           r"\b(?:pay|settle|deposit|transfer|send(?! money)|pathan|pathaben|bikash korun)\b")
+_FEE_BANGLISH = (r"(?<!phone )(?<!phone e )(?<!mobile )(?<!mobile e )"
+                 r"\b(?:fee|fi|charge|charj|tax|vat|duty|shulk)\b")
+_PAY_BANGLISH = (r"\b(?:pathan|pathaben|pathiye|pathale|send ko(?:ren|run)|pay ko(?:ren|run)|bikash ko(?:ren|run)|"
+                 r"(?<![\d/] )(?<!/)din|den|diben|baki|na dile|dite(?! (?:hobe|hbe) na\b))\b")
+_FEE_BN = (r"(?<!ফোনে )(?<!মোবাইলে )" + _BN_START + r"(?:ফিস|ফি|চার্জ|শুল্ক|ট্যাক্স|ভ্যাট|জরিমানা)"
+           r"(?:টি|টা|র|ের|টির|টার)?(?![\u0980-\u09FF])")
+# দিন is "give/pay" and also "day": "৭ দিন", "টাকা/দিন" and "প্রতি দিন" must not count.
+_PAY_BN = (r"(?:(?<![\d/])(?<![\d/] )(?<!প্রতি )" + _BN_START + r"দিন(?![\u0980-\u09FF])|"
+           + _BN_START + r"(?:দিতে(?!\s*(?:হবে|হয়)\s*না)|দিলে|জমা(?!\s*হয়)|বাকি|না দিলে)|"
+           r"পাঠান|পাঠাতে|পাঠিয়ে|পরিশোধ(?!\s*(?:সফল|(?:করা )?হয়েছে))|বিকাশ কর(?:ুন|তে)|বকেয়া)")
+_FEE_DEMAND = "|".join([
+    _PAY_EN + _GAP + "{0,40}?" + _FEE_EN,
+    r"\bunpaid (?:\w+ )?(?:fees?|charges?|dut(?:y|ies)|tax|postage|fine)\b",
+    # "a customs charge is pending", "until the handling fee is paid"
+    _FEE_EN + r" (?:(?:is|are) (?:still )?(?:pending|due|not paid|unpaid)|must be (?:paid|cleared))\b",
+    r"\b(?:until|unless)\b" + _GAP + "{0,30}?" + _FEE_EN + r" (?:is|are|has been) (?:paid|cleared)\b",
+    _FEE_BANGLISH + _GAP + "{0,30}?" + _PAY_BANGLISH,
+    _FEE_BN + _GAP + "{0,30}?" + _PAY_BN,
+])
+
 # name -> (regex, explanation shown to users)
 INDICATORS: dict[str, tuple[re.Pattern, str]] = {
     "mobile_wallet": (_rx(r"b-?kash|bikash|nagad|nogod|rocket|upay|"
@@ -57,6 +84,7 @@ INDICATORS: dict[str, tuple[re.Pattern, str]] = {
     "send_money": (_rx(r"send money|cash ?out|\bsend\b|transfer|deposit|pay now|"
                        r"পাঠান|পাঠিয়ে|ক্যাশ ?আউট|সেন্ড মানি|জমা দিন|pathan|pathiye"),
                    "Asks you to send, deposit or transfer money"),
+    "fee_demand": (_rx(_FEE_DEMAND), "Asks you to pay a fee or charge"),
     "job_loan": (_rx(r"\bjob\b|vacancy|salary|part.?time|work from home|(?<!l)earn|income|loan|"
                      r"ঋণ|চাকরি|বেতন|আয় করুন|ইনকাম|চাকুরী|" + _BN_START + r"লোন"),
                  "Mentions a job, income or loan"),

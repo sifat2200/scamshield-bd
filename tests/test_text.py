@@ -90,6 +90,20 @@ def test_greeting_alone_is_not_shown_as_a_prize_offer():
         assert prize in explain_indicators(text), text
 
 
+def test_fee_demand_needs_a_request_to_pay():
+    for text in ["Pay the delivery fee now", "An unpaid import duty must be cleared",
+                 "Please send 500 tk processing charge", "Apnar delivery charge baki, ekhoni pathan",
+                 "ডেলিভারি চার্জ ৫০ টাকা পাঠান",
+                 "A customs charge is pending on your parcel", "Held until the handling fee is paid", "পার্সেল ছাড়াতে ফি দিন", "শুল্ক পরিশোধ করুন"]:
+        assert find_indicators(text)["fee_demand"], text
+    for text in ["Send Money Tk 1,000.00 successful, fee Tk 5.00", "No processing fee on new loans",
+                 "You do not need to pay any fee", "Send it to the officer in charge",
+                 "Phone e charge nai", "মোবাইলে চার্জ দিতে ভুলো না", "অফিস থেকে ফিরে টাকা দিব",
+                 "ক্যাশ আউট সফল। চার্জ ৯.২৫ টাকা", "ডায়াল করুন, চার্জ ২.৬৭ টাকা/দিন",
+                 "ট্যাক্স সহ রেট, মেয়াদ ৭দিন"]:
+        assert not find_indicators(text)["fee_demand"], text
+
+
 def test_indicator_features_ignore_obfuscation():
     # Length and script shares must come from the cleaned text, like the keyword flags.
     text = "Your bKash account is blocked! আপনার পিন দিন, pay 500 tk at http://bkash.xyz now"

@@ -117,7 +117,7 @@ def cmd_serve(cfg, args):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="scamshield", description="ScamShield BD pipeline")
+    p = argparse.ArgumentParser(prog="scamshield", description="ScamShield BD pipeline. Developed by MD Shefatullah Bin Sadik.")
     p.add_argument("--config", default=None, help="Path to a config.yaml")
     p.add_argument("--root", default=None, help="Project root (default: found from the current folder)")
     p.add_argument("-v", "--verbose", action="store_true")

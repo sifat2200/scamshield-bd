@@ -1,3 +1,4 @@
+// Developed by MD Shefatullah Bin Sadik.
 // ScamShield BD in the browser: the same steps as the Python pipeline, for the
 // static website. All patterns, tables and weights come from model.json, which
 // `python -m scamshield site` writes from the Python code and a trained model.

@@ -1,5 +1,7 @@
 # ScamShield BD
 
+**Developed by MD Shefatullah Bin Sadik**
+
 Detects **scam**, **promotional** and **normal** messages in Bangla, English and Banglish (romanized Bangla), trained on three public Bangladeshi datasets. It explains every verdict in plain words.
 
 [![Live demo](https://img.shields.io/badge/live_demo-open-1f9e77)](https://sifat2200.github.io/scamshield-bd/)
@@ -258,6 +260,10 @@ Real run on Financial scams (523), BTTC (10,283) and BanglaBarta (2,772) message
 - The Financial scams dataset is small, so its per-source numbers have wide intervals.
 - The hand-written rows cover scam types the public datasets lack, but they are not real messages, and none of the test rows measures how well those types are caught.
 - The low-risk cut keeps 95% of validation scams above it, so about 1 scam in 20 can be shown as low risk.
+
+## Author
+
+ScamShield BD is developed by **MD Shefatullah Bin Sadik**.
 
 ## Cite the data
 

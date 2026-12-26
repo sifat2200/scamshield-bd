@@ -1,5 +1,7 @@
 # What each licence covers
 
+ScamShield BD is developed by MD Shefatullah Bin Sadik.
+
 The MIT licence in [LICENSE](LICENSE) covers the code, the documentation and the hand-written examples in `data/handwritten/`. It does not cover the datasets or the trained model.
 
 ## Trained model: non-commercial

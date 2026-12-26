@@ -18,7 +18,7 @@ from scamshield.text.normalize import normalize
 from scamshield.training import load_model
 
 STATIC = Path(__file__).parent / "static"
-app = FastAPI(title="ScamShield BD", version="1.0.0",
+app = FastAPI(title="ScamShield BD", version="1.0.0", contact={"name": "MD Shefatullah Bin Sadik"},
               description="Detect scam, promotional and normal messages in Bangla, English and Banglish.")
 
 

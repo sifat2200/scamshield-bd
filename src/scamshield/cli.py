@@ -102,6 +102,15 @@ def cmd_predict(cfg, args):
     print(json.dumps(res, indent=2, ensure_ascii=False))
 
 
+def cmd_site(cfg, args):
+    from .site import build_site
+    record = build_site(cfg, _load_processed(cfg))
+    te = record["test_evaluation"]["scam_vs_rest"]
+    print("Browser model:", json.dumps(record["model"]))
+    print("Test scam-vs-rest:", json.dumps(te))
+    print(f"Wrote {cfg.root / 'docs'} (model.json {record['model_json_bytes'] / 1e6:.1f} MB)")
+
+
 def cmd_serve(cfg, args):
     import uvicorn
     uvicorn.run("app.api:app", host=args.host, port=args.port, reload=False)
@@ -125,6 +134,7 @@ def main(argv=None):
         ("all", cmd_all, "Run every step in order"),
         ("predict", cmd_predict, "Classify one message and explain why"),
         ("serve", cmd_serve, "Start the web app"),
+        ("site", cmd_site, "Build the static website in docs/"),
     ]:
         sp = sub.add_parser(name, help=hlp)
         sp.set_defaults(func=f)

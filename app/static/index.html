@@ -140,6 +140,8 @@
   .steps p { color:var(--muted); font-size:16px; }
 
   footer { margin-top:84px; border-top:1px solid var(--line); background:rgba(4,18,15,.9); padding:30px 0 40px; color:var(--muted); font-size:15px; }
+  footer p { margin-top:10px; }
+  footer .sep { margin:0 6px; }
   footer strong { display:block; color:var(--ink); font-size:19px; margin-bottom:6px; }
 
   @media (max-width:900px) {
@@ -254,6 +256,8 @@
   <div class="wrap">
     <strong data-t="footBig"></strong>
     <span data-t="footSmall"></span>
+    <p class="local" data-t="footLocal" hidden></p>
+    <p><a href="https://github.com/sifat2200/scamshield-bd" data-t="footCode"></a> <span class="sep">·</span> <span data-t="footData"></span></p>
   </div>
 </footer>
 
@@ -304,6 +308,9 @@ const T = {
     s3h:"স্ক্যাম কি না", s3p:"প্রথম মডেল অক্ষর ও শব্দের ধরন দেখে স্ক্যামের সম্ভাবনা বের করে।",
     s4h:"বিজ্ঞাপন না সাধারণ", s4p:"স্ক্যাম না হলে দ্বিতীয় মডেল ঠিক করে এটা অফার নাকি সাধারণ মেসেজ।",
     footBig:"পিন আর OTP কাউকে বলবেন না। কোনো কোম্পানি ফোন বা মেসেজে এগুলো চায় না।",
+    errModel:"মডেল লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে পেজটা আবার লোড করুন।",
+    footLocal:"আপনার মেসেজ এই ব্রাউজারেই যাচাই হয়, কোথাও পাঠানো হয় না। এখানে ছোট একটি মডেল চলে; পূর্ণ মডেল GitHub-এর কোডে আছে।",
+    footCode:"কোড ও রিপোর্ট GitHub-এ", footData:"শেখার ডেটা: তিনটি উন্মুক্ত ডেটাসেট (CC BY 4.0)",
     footSmall:"ScamShield BD একটি মেশিন লার্নিং গবেষণা প্রকল্প। ফলাফল অনুমান, নিশ্চয়তা নয়। কোনো ব্যাংক, মোবাইল ওয়ালেট বা সরকারি প্রতিষ্ঠানের সাথে এর সম্পর্ক নেই।"
   },
   en: {
@@ -350,6 +357,9 @@ const T = {
     s3h:"Scam or not", s3p:"The first model reads letter and word patterns and estimates the scam chance.",
     s4h:"Advert or normal", s4p:"If it is not a scam, a second model decides between an offer and a normal message.",
     footBig:"Never tell anyone your PIN or OTP. No company asks for them by phone or message.",
+    errModel:"The model could not be loaded. Check your connection and reload the page.",
+    footLocal:"Your message is checked inside this browser and is not sent anywhere. A compact model runs here; the full model is in the code on GitHub.",
+    footCode:"Code and report on GitHub", footData:"Training data: three open datasets (CC BY 4.0)",
     footSmall:"ScamShield BD is a machine-learning research project. Its results are estimates, not guarantees. It is not affiliated with any bank, mobile wallet or government body."
   }
 };
@@ -426,6 +436,18 @@ function renderHealth() {
 }
 function count() { $("count").textContent = num($("text").value.length) + " / " + num(2000); }
 
+/* The web server answers these calls; the static website answers them in the browser (engine.js). */
+const API = window.ScamShield || {
+  local: false,
+  async predict(text) {
+    const r = await fetch("/predict", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text})});
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+    return r.json();
+  },
+  stats: () => fetch("/stats").then(r => r.ok ? r.json() : Promise.reject()),
+  health: () => fetch("/health").then(r => r.ok)
+};
+
 /* ---------- analysis log: real values returned by the model ---------- */
 function line(label, value, hot) {
   const d = el("div", hot ? "hot" : "");
@@ -471,9 +493,7 @@ async function check() {
   $("trace").replaceChildren(el("div", "cursor", "> scanning "));
   $("took").textContent = "";
   try {
-    const r = await fetch("/predict", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text})});
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
-    const res = await r.json();
+    const res = await API.predict(text);
     if (id !== request) return;
     last = {res, text};
     health = "ok"; renderHealth();
@@ -484,7 +504,7 @@ async function check() {
   } catch (e) {
     if (id !== request) return;
     last = null; $("result").hidden = true;
-    showError(e instanceof TypeError ? t("errNet") : String(e.message));
+    showError(API.local ? t("errModel") : e instanceof TypeError ? t("errNet") : String(e.message));
   } finally {
     if (id === request) {
       $("go").disabled = false; $("go").textContent = t("go");
@@ -655,11 +675,12 @@ $("text").addEventListener("input", count);
 $("text").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) check(); });
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 
+if (API.local) document.querySelector("footer .local").hidden = false;
 setLang(lang);
 rain();
-fetch("/stats").then(r => r.ok ? r.json() : Promise.reject()).then(d => stats = d, () => stats = false)
+API.stats().then(d => stats = d, () => stats = false)
   .then(() => { renderStats(); if (last) renderResult(); });
-fetch("/health").then(r => health = r.ok ? "ok" : "bad", () => health = "bad").then(renderHealth);
+API.health().then(ok => health = ok ? "ok" : "bad", () => health = "bad").then(renderHealth);
 </script>
 </body>
 </html>

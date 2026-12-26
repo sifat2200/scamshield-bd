@@ -1,0 +1,370 @@
+{
+ "model": {
+  "stage1": "svm(C=1.0)",
+  "stage2": "logreg(C=4.0)",
+  "features": [
+   60000,
+   20000
+  ],
+  "extra_train_rows": 204
+ },
+ "test_evaluation": {
+  "scam_vs_rest": {
+   "n": 1341,
+   "scam_rate": 0.3676,
+   "accuracy": 0.9389,
+   "majority_rate": 0.6324,
+   "balanced_accuracy": 0.9308,
+   "macro_f1": 0.9338,
+   "scam_precision": 0.9308,
+   "scam_recall": 0.9006,
+   "scam_f1": 0.9155,
+   "mcc": 0.8679,
+   "roc_auc": 0.9846,
+   "pr_auc": 0.9756,
+   "ece": 0.0284,
+   "macro_f1_ci95": [
+    0.9193,
+    0.9468
+   ]
+  },
+  "baselines": {
+   "majority": {
+    "n": 1341,
+    "scam_rate": 0.3676,
+    "accuracy": 0.6324,
+    "majority_rate": 0.6324,
+    "balanced_accuracy": 0.5,
+    "macro_f1": 0.3874,
+    "scam_precision": 0.0,
+    "scam_recall": 0.0,
+    "scam_f1": 0.0,
+    "mcc": 0.0,
+    "roc_auc": 0.5,
+    "pr_auc": 0.3676,
+    "ece": 0.0002
+   },
+   "logreg(C=4.0)": {
+    "n": 1341,
+    "scam_rate": 0.3676,
+    "accuracy": 0.9463,
+    "majority_rate": 0.6324,
+    "balanced_accuracy": 0.9376,
+    "macro_f1": 0.9417,
+    "scam_precision": 0.9469,
+    "scam_recall": 0.9047,
+    "scam_f1": 0.9253,
+    "mcc": 0.884,
+    "roc_auc": 0.9849,
+    "pr_auc": 0.9757,
+    "ece": 0.0501
+   }
+  },
+  "mcnemar_vs_baseline": {
+   "a_right_b_wrong": 15,
+   "a_wrong_b_right": 25,
+   "p_value": 0.15386
+  },
+  "by_source": {
+   "financial_scams": {
+    "n": 74,
+    "scam_rate": 0.5946,
+    "accuracy": 0.9054,
+    "majority_rate": 0.5946,
+    "balanced_accuracy": 0.9045,
+    "macro_f1": 0.9024,
+    "scam_precision": 0.9302,
+    "scam_recall": 0.9091,
+    "scam_f1": 0.9195,
+    "mcc": 0.8051,
+    "roc_auc": 0.9629,
+    "pr_auc": 0.9715,
+    "ece": 0.0712
+   },
+   "bttc": {
+    "n": 1102,
+    "scam_rate": 0.3412,
+    "accuracy": 0.9392,
+    "majority_rate": 0.6588,
+    "balanced_accuracy": 0.9282,
+    "macro_f1": 0.9318,
+    "scam_precision": 0.9256,
+    "scam_recall": 0.8936,
+    "scam_f1": 0.9093,
+    "mcc": 0.8639,
+    "roc_auc": 0.9843,
+    "pr_auc": 0.9733,
+    "ece": 0.0343
+   },
+   "bangla_smish": {
+    "n": 165,
+    "scam_rate": 0.4424,
+    "accuracy": 0.9515,
+    "majority_rate": 0.5576,
+    "balanced_accuracy": 0.9494,
+    "macro_f1": 0.9507,
+    "scam_precision": 0.9577,
+    "scam_recall": 0.9315,
+    "scam_f1": 0.9444,
+    "mcc": 0.9017,
+    "roc_auc": 0.9948,
+    "pr_auc": 0.994,
+    "ece": 0.0348
+   }
+  },
+  "by_script": {
+   "english": {
+    "n": 67,
+    "scam_rate": 0.4179,
+    "accuracy": 0.9254,
+    "majority_rate": 0.5821,
+    "balanced_accuracy": 0.9208,
+    "macro_f1": 0.9229,
+    "scam_precision": 0.9259,
+    "scam_recall": 0.8929,
+    "scam_f1": 0.9091,
+    "mcc": 0.8462,
+    "roc_auc": 0.9808,
+    "pr_auc": 0.9735,
+    "ece": 0.0605
+   },
+   "bangla": {
+    "n": 1067,
+    "scam_rate": 0.3393,
+    "accuracy": 0.9372,
+    "majority_rate": 0.6607,
+    "balanced_accuracy": 0.9236,
+    "macro_f1": 0.929,
+    "scam_precision": 0.93,
+    "scam_recall": 0.8812,
+    "scam_f1": 0.905,
+    "mcc": 0.8588,
+    "roc_auc": 0.9832,
+    "pr_auc": 0.9703,
+    "ece": 0.0333
+   },
+   "mixed": {
+    "n": 206,
+    "scam_rate": 0.5,
+    "accuracy": 0.9515,
+    "majority_rate": 0.5,
+    "balanced_accuracy": 0.9515,
+    "macro_f1": 0.9514,
+    "scam_precision": 0.9346,
+    "scam_recall": 0.9709,
+    "scam_f1": 0.9524,
+    "mcc": 0.9036,
+    "roc_auc": 0.9933,
+    "pr_auc": 0.9938,
+    "ece": 0.0332
+   }
+  },
+  "three_class": {
+   "n": 1306,
+   "accuracy": 0.9112,
+   "majority_rate": 0.4096,
+   "balanced_accuracy": 0.905,
+   "macro_f1": 0.9022,
+   "per_class_f1": {
+    "HAM": 0.8526,
+    "PROMO": 0.9358,
+    "SCAM": 0.9183
+   },
+   "support": {
+    "HAM": 278,
+    "PROMO": 535,
+    "SCAM": 493
+   },
+   "confusion_matrix": [
+    [
+     243,
+     21,
+     14
+    ],
+    [
+     16,
+     503,
+     16
+    ],
+    [
+     33,
+     16,
+     444
+    ]
+   ],
+   "labels": [
+    "HAM",
+    "PROMO",
+    "SCAM"
+   ]
+  },
+  "three_class_flat_baseline": {
+   "n": 1306,
+   "accuracy": 0.9227,
+   "majority_rate": 0.4096,
+   "balanced_accuracy": 0.9199,
+   "macro_f1": 0.9143,
+   "per_class_f1": {
+    "HAM": 0.866,
+    "PROMO": 0.949,
+    "SCAM": 0.928
+   },
+   "support": {
+    "HAM": 278,
+    "PROMO": 535,
+    "SCAM": 493
+   },
+   "confusion_matrix": [
+    [
+     252,
+     13,
+     13
+    ],
+    [
+     18,
+     502,
+     15
+    ],
+    [
+     34,
+     8,
+     451
+    ]
+   ],
+   "labels": [
+    "HAM",
+    "PROMO",
+    "SCAM"
+   ]
+  },
+  "mcnemar_two_stage_vs_flat": {
+   "a_right_b_wrong": 17,
+   "a_wrong_b_right": 32,
+   "p_value": 0.04438
+  },
+  "under_attack": [
+   {
+    "attack": "banglish",
+    "model": "shipped model",
+    "macro_f1": 0.9159,
+    "scam_recall": 0.8357,
+    "scam_precision": 0.9515
+   },
+   {
+    "attack": "banglish",
+    "model": "logreg(C=4.0)",
+    "macro_f1": 0.7159,
+    "scam_recall": 0.9777,
+    "scam_precision": 0.5657
+   },
+   {
+    "attack": "combined",
+    "model": "shipped model",
+    "macro_f1": 0.9157,
+    "scam_recall": 0.8316,
+    "scam_precision": 0.9557
+   },
+   {
+    "attack": "combined",
+    "model": "logreg(C=4.0)",
+    "macro_f1": 0.7129,
+    "scam_recall": 0.9777,
+    "scam_precision": 0.5631
+   }
+  ],
+  "three_class_banglish": {
+   "n": 1306,
+   "accuracy": 0.8851,
+   "majority_rate": 0.4096,
+   "balanced_accuracy": 0.8827,
+   "macro_f1": 0.8738,
+   "per_class_f1": {
+    "HAM": 0.8053,
+    "PROMO": 0.9225,
+    "SCAM": 0.8937
+   },
+   "support": {
+    "HAM": 278,
+    "PROMO": 535,
+    "SCAM": 493
+   },
+   "confusion_matrix": [
+    [
+     244,
+     25,
+     9
+    ],
+    [
+     27,
+     500,
+     8
+    ],
+    [
+     57,
+     24,
+     412
+    ]
+   ],
+   "labels": [
+    "HAM",
+    "PROMO",
+    "SCAM"
+   ]
+  },
+  "risk_bands": {
+   "low": 0.1406,
+   "high": 0.6024,
+   "table": [
+    {
+     "band": "low",
+     "share_of_messages": 0.6048,
+     "scam_rate_in_band": 0.0321,
+     "n": 811
+    },
+    {
+     "band": "medium",
+     "share_of_messages": 0.0537,
+     "scam_rate_in_band": 0.4722,
+     "n": 72
+    },
+    {
+     "band": "high",
+     "share_of_messages": 0.3415,
+     "scam_rate_in_band": 0.9454,
+     "n": 458
+    }
+   ]
+  }
+ },
+ "cross_source": {
+  "leave_one_source_out": [
+   {
+    "held_out": "bangla_smish",
+    "macro_f1": 0.712,
+    "scam_recall": 0.5616,
+    "n_test": 165
+   },
+   {
+    "held_out": "bttc",
+    "macro_f1": 0.8234,
+    "scam_recall": 0.7181,
+    "n_test": 1102
+   },
+   {
+    "held_out": "financial_scams",
+    "macro_f1": 0.5747,
+    "scam_recall": 0.6818,
+    "n_test": 74
+   }
+  ]
+ },
+ "environment": {
+  "python": "3.14.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.2",
+  "pandas": "3.0.5",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.9.0",
+  "timestamp_utc": "2026-12-26T00:57:13+00:00"
+ }
+}

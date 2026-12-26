@@ -2,6 +2,28 @@
 
 Detects **scam**, **promotional** and **normal** messages in Bangla, English and Banglish (romanized Bangla), trained on three public Bangladeshi datasets. It explains every verdict in plain words.
 
+[![Live demo](https://img.shields.io/badge/live_demo-open-1f9e77)](https://sifat2200.github.io/scamshield-bd/)
+![Python](https://img.shields.io/badge/python-3.10%2B-257de0)
+![Licence](https://img.shields.io/badge/licence-MIT-666666)
+
+## [Try it in your browser](https://sifat2200.github.io/scamshield-bd/)
+
+The message is checked inside the browser and is not sent anywhere.
+
+[![ScamShield BD checking messages](docs/media/demo.gif)](https://sifat2200.github.io/scamshield-bd/media/demo.mp4)
+
+[Watch the full 40-second video](https://sifat2200.github.io/scamshield-bd/media/demo.mp4)
+
+| Scam message | Normal message |
+|---|---|
+| ![A scam verdict with advice and reasons](docs/media/result-scam.png) | ![A normal verdict](docs/media/result-normal.png) |
+
+| Accuracy, shown to visitors | On a phone |
+|---|---|
+| ![Test results on the page](docs/media/accuracy.png) | <img src="docs/media/mobile.png" alt="The page on a phone" width="260"> |
+
+## Example
+
 ```
 "আপনার বিকাশ একাউন্ট বন্ধ হয়ে যাবে। এখনই পিন নম্বর দিন"
  -> SCAM, high risk
@@ -31,6 +53,42 @@ Most SMS-spam projects train one classifier on one dataset and report accuracy. 
    - A web page and JSON API return the label, the probabilities, the risk band, rule-based reasons in plain words, and how much each word pushed the score.
    - The app loads the same model file that the report describes.
 
+## Data preprocessing
+
+13,578 raw messages become 9,390. Exact copies are removed, contradicting labels are dropped, and one template is kept at most 5 times.
+
+![Messages left after each cleaning step](reports/figures/prep_1_cleaning_steps.png)
+
+![Each dataset before and after cleaning](reports/figures/prep_2_before_after.png)
+
+![The five most repeated templates](reports/figures/prep_3_repeated_templates.png)
+
+![Training, validation and test sets](reports/figures/prep_4_splits.png)
+
+**Text cleaning.** The model never sees the raw text. Disguises are undone, and links, numbers and phone numbers become placeholders:
+
+| What arrives | What the model reads |
+|---|---|
+| `Y0ur bKash acc0unt is bl0cked` | `your bkash account is blocked` |
+| `v e r i f y now at hxxp://bkash-help[.]xyz` | `verify now at xurlx` |
+| `আপনার একাউন্টে ৫,০০০ টাকা জমা হয়েছে। 01712345678` | `আপনার একাউন্টে xnumx টাকা জমা হয়েছে। xphonex` |
+| `Your P​IN is needed` (with an invisible character) | `your pin is needed` |
+
+<details>
+<summary>More exploratory figures</summary>
+
+![Labels in each dataset](reports/figures/eda_labels_by_source.png)
+
+![Message length by label](reports/figures/eda_length_by_label.png)
+
+![Scripts in each dataset](reports/figures/eda_script_by_source.png)
+
+![Near-duplicate groups](reports/figures/eda_near_duplicate_groups.png)
+
+![Risk indicators by label](reports/figures/eda_indicators_by_label.png)
+
+</details>
+
 ## Get the data
 
 | Folder | Dataset | Classes | Licence | How to get it |
@@ -58,7 +116,7 @@ python -m venv .venv
 pip install -r requirements.txt
 pip install -e .
 python scripts/download_data.py
-python -m pytest            # 17 tests on small made-up data, about 15 s
+python -m pytest            # 18 tests on small made-up data, about 2 minutes (one needs Node.js)
 ```
 
 In VS Code, choose the `.venv` interpreter. The Run and Debug panel has ready entries: *Run full pipeline*, *Train only*, *Web app* and *Predict a message*.
@@ -87,6 +145,27 @@ python -m scamshield serve        # open http://127.0.0.1:8000
 ```
 
 The API exposes `POST /predict {"text": ...}`, `POST /predict_batch {"texts": [...]}`, `GET /health` and `GET /stats` (test results for the web page). Interactive docs are at `/docs`.
+
+## The website
+
+GitHub Pages serves files only, so the live site in [`docs/`](docs/) runs a **compact model inside the browser**: linear classifiers on 60,000 character and 20,000 word features, with the same cleaning, indicators, attacked copies and hand-written rows as the full model. Feature size and classifier were chosen on validation, on clean, Banglish and obfuscated text together.
+
+| Same test rows | Website model | Full model |
+|---|---|---|
+| Clean text, macro-F1 | 0.9338 | 0.9352 |
+| Scam recall / precision | 0.901 / 0.931 | 0.895 / 0.940 |
+| Banglish, macro-F1 | 0.9159 | 0.9227 |
+| All attacks combined, macro-F1 | 0.9157 | 0.9193 |
+| Download / file size | 5.1 MB | about 175 MB |
+
+Its numbers are in [`reports/site_model.json`](reports/site_model.json). The two models can disagree on a single message, especially near the decision line.
+
+```powershell
+python -m scamshield site                       # train the website model and write docs/
+python scripts/check_site_parity.py             # browser and Python give the same answers (needs Node.js)
+python scripts/make_preprocessing_figures.py    # reports/figures/prep_*.png
+python scripts/capture_demo.py                  # screenshots and video (needs playwright, imageio-ffmpeg)
+```
 
 Optional transformer baseline on the same splits (a GPU helps):
 
@@ -132,8 +211,10 @@ src/scamshield/
   training.py                selection, test evaluation, seed study
   experiments.py             signal audit, source probe, cross-source, robustness
   eda.py, report.py, cli.py
-app/                         FastAPI app and web page
-scripts/                     data download, transformer fine-tuning
+  site.py                    builds the static website
+app/                         FastAPI app, web page and browser engine
+docs/                        the static website and its media (GitHub Pages)
+scripts/                     data download, figures, demo capture, parity check, transformer
 notebooks/explore.ipynb      figures, examples and error analysis
 tests/                       unit and end-to-end tests (made-up data)
 ```

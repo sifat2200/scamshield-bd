@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from scamshield.config import Config, RunLog
+from scamshield.site import web_stats
 from scamshield.text.normalize import normalize
 from scamshield.training import load_model
 
@@ -54,20 +55,7 @@ def stats():
     log = RunLog(Config.load().path("reports_dir") / "run_log.json").data
     if "test_evaluation" not in log:
         raise HTTPException(503, "No test results yet. Run: python -m scamshield all")
-    te = log["test_evaluation"]
-    baseline = next(k for k in te["baselines"] if k != "majority")
-    attacks = {a["attack"]: {} for a in te["under_attack"]}
-    for a in te["under_attack"]:
-        attacks[a["attack"]]["model" if a["model"] == "shipped model" else "baseline"] = a["macro_f1"]
-    clean = {"model": te["scam_vs_rest"]["macro_f1"], "baseline": te["baselines"][baseline]["macro_f1"]}
-    return {
-        "test": {k: te["scam_vs_rest"][k]
-                 for k in ("n", "accuracy", "majority_rate", "scam_rate", "scam_recall", "scam_precision", "macro_f1")},
-        "scores": {"clean": clean, **attacks},
-        "bands": te["risk_bands"],
-        "unseen": log.get("cross_source", {}).get("leave_one_source_out", []),
-        "trained": log.get("environment", {}).get("timestamp_utc", ""),
-    }
+    return web_stats(log)
 
 
 @app.post("/predict")
